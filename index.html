@@ -209,6 +209,25 @@
     #dataTable tbody td { padding-top:12px !important; padding-bottom:12px !important; }
     #dataTable tbody tr:nth-child(even):not(.bg-slate-900) { background:#fbfcfe; }
     #dataTable tbody tr:hover td { background:#f0fdfa; }
+    /* Matrix Explorer: garis kolom per opcode dan pemisah antar kategori. */
+    #dataTable { border-collapse: separate; border-spacing: 0; }
+    #dataTable .matrix-opcode-cell,
+    #dataTable .matrix-flat-cell { border-right: 1px solid #d7e1eb !important; }
+    #dataTable .matrix-category-start { border-left: 2px solid #c5d2df !important; }
+    #dataTable .matrix-category-end { border-right: 2px solid #c5d2df !important; }
+    #dataTable .matrix-category-group {
+      border-left: 2px solid #c5d2df !important;
+      border-right: 2px solid #c5d2df !important;
+    }
+    #dataTable .matrix-total-start {
+      border-left: 2px solid #b7c6d6 !important;
+      border-right: 0 !important;
+    }
+    #dataTable .matrix-opcode-header { border-right: 1px solid #d7e1eb !important; }
+    #dataTable .matrix-flat-header {
+      border-left: 2px solid #c5d2df !important;
+      border-right: 2px solid #c5d2df !important;
+    }
     .copy-cell:hover { color:#0f766e !important; }
     .empty-icon { background:#f5f9fc; border:1px solid #e7eef5; color:#a8b5c6; }
     .app-footer { padding:2px 0 8px; }
@@ -1171,27 +1190,32 @@
           const groupClass = group.toneClass === 'region'
             ? 'bg-emerald-50 text-emerald-800 border-emerald-100'
             : 'bg-blue-50 text-blue-800 border-blue-100';
-          header += `<th colspan="${group.columns.length}" class="sticky-head ${baseHeaderClass} text-center ${groupClass}">${escapeHtml(group.category)}</th>`;
+          header += `<th colspan="${group.columns.length}" class="sticky-head ${baseHeaderClass} text-center matrix-category-group ${groupClass}">${escapeHtml(group.category)}</th>`;
         });
         flatColumns.forEach(column => {
-          header += `<th rowspan="2" class="sticky-head ${baseHeaderClass} text-right">${escapeHtml(column.label)}</th>`;
+          header += `<th rowspan="2" class="sticky-head ${baseHeaderClass} text-right matrix-flat-header">${escapeHtml(column.label)}</th>`;
         });
-        header += `<th rowspan="2" class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100 whitespace-nowrap">Total</th>`;
+        header += `<th rowspan="2" class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100 whitespace-nowrap matrix-total-start">Total</th>`;
         header += '</tr><tr>';
         columnGroups.forEach(group => {
           const subClass = group.toneClass === 'region'
             ? 'bg-emerald-50/70 text-emerald-700'
             : 'bg-blue-50/70 text-blue-700';
-          group.columns.forEach(column => {
-            header += `<th class="sticky-subhead px-5 py-3 text-right text-[10px] font-extrabold uppercase tracking-widest border-b border-r border-slate-200 whitespace-nowrap ${subClass}">${escapeHtml(column.label)}</th>`;
+          group.columns.forEach((column, codeIndex) => {
+            const edgeClasses = [
+              'matrix-opcode-header',
+              codeIndex === 0 ? 'matrix-category-start' : '',
+              codeIndex === group.columns.length - 1 ? 'matrix-category-end' : ''
+            ].filter(Boolean).join(' ');
+            header += `<th class="sticky-subhead px-5 py-3 text-right text-[10px] font-extrabold uppercase tracking-widest border-b border-r border-slate-200 whitespace-nowrap ${edgeClasses} ${subClass}">${escapeHtml(column.label)}</th>`;
           });
         });
         header += '</tr>';
       } else {
         flatColumns.forEach(column => {
-          header += `<th class="sticky-head ${baseHeaderClass} text-right">${escapeHtml(column.label)}</th>`;
+          header += `<th class="sticky-head ${baseHeaderClass} text-right matrix-flat-header">${escapeHtml(column.label)}</th>`;
         });
-        header += `<th class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100">Total</th></tr>`;
+        header += `<th class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100 matrix-total-start">Total</th></tr>`;
       }
       tableHead.innerHTML = header;
 
@@ -1209,7 +1233,16 @@
           if (index === 0) body += `<td rowspan="${stagingKeys.length}" class="sticky-col px-5 py-4 text-sm font-extrabold border-b border-r border-slate-200 align-top whitespace-nowrap">${escapeHtml(hub)}</td>`;
           if (showStaging) body += `<td class="px-5 py-4 text-sm font-semibold text-slate-600 border-b border-r border-slate-100 whitespace-nowrap">${escapeHtml(staging)}</td>`;
 
-          allColumns.forEach(column => {
+          allColumns.forEach((column, columnIndex) => {
+            const previousColumn = allColumns[columnIndex - 1];
+            const nextColumn = allColumns[columnIndex + 1];
+            const isCategoryStart = !previousColumn || previousColumn.category !== column.category;
+            const isCategoryEnd = !nextColumn || nextColumn.category !== column.category;
+            const dividerClasses = [
+              column.isOpcode ? 'matrix-opcode-cell' : 'matrix-flat-cell',
+              isCategoryStart ? 'matrix-category-start' : '',
+              isCategoryEnd ? 'matrix-category-end' : ''
+            ].filter(Boolean).join(' ');
             const set = cellData[column.key] || new Set();
             const count = set.size;
             rowTotal += count;
@@ -1218,13 +1251,13 @@
             if (count > 0) {
               const awbs = [...set].join('\n');
               const tone = column.category === 'Mid Mile Region' ? 'text-emerald-800' : column.category === 'Transport' ? 'text-blue-800' : 'text-slate-700';
-              body += `<td class="copy-cell px-5 py-4 text-right text-sm font-bold ${tone} tabular-nums border-b border-r border-slate-100" data-copy="${encodeURIComponent(awbs)}" title="Klik untuk menyalin ${count} AWB (${escapeHtml(column.exportLabel)})">${count.toLocaleString('id-ID')} <i class="fa-regular fa-copy text-brand-500 ml-1 opacity-0 hover:opacity-100"></i></td>`;
+              body += `<td class="copy-cell px-5 py-4 text-right text-sm font-bold ${tone} tabular-nums border-b border-r border-slate-100 ${dividerClasses}" data-copy="${encodeURIComponent(awbs)}" title="Klik untuk menyalin ${count} AWB (${escapeHtml(column.exportLabel)})">${count.toLocaleString('id-ID')} <i class="fa-regular fa-copy text-brand-500 ml-1 opacity-0 hover:opacity-100"></i></td>`;
             } else {
-              body += '<td class="px-5 py-4 text-right text-sm text-slate-300 border-b border-r border-slate-100">-</td>';
+              body += `<td class="px-5 py-4 text-right text-sm text-slate-300 border-b border-r border-slate-100 ${dividerClasses}">-</td>`;
             }
           });
 
-          body += `<td class="px-5 py-4 text-right text-sm font-black text-brand-800 bg-brand-50/60 border-b border-brand-100">${rowTotal.toLocaleString('id-ID')}</td></tr>`;
+          body += `<td class="px-5 py-4 text-right text-sm font-black text-brand-800 bg-brand-50/60 border-b border-brand-100 matrix-total-start">${rowTotal.toLocaleString('id-ID')}</td></tr>`;
           rowExport.push(rowTotal);
           window.currentExportData.push(rowExport);
           grandTotal += rowTotal;
@@ -1234,12 +1267,21 @@
       let totalRow = `<tr class="bg-slate-900 text-white"><td colspan="${showStaging ? 2 : 1}" class="sticky-col bg-slate-900 px-5 py-5 text-right text-[10px] uppercase tracking-widest font-black border-r border-slate-700">Total Global</td>`;
       const exportTotal = ['Total Global'];
       if (showStaging) exportTotal.push('');
-      allColumns.forEach(column => {
+      allColumns.forEach((column, columnIndex) => {
+        const previousColumn = allColumns[columnIndex - 1];
+        const nextColumn = allColumns[columnIndex + 1];
+        const isCategoryStart = !previousColumn || previousColumn.category !== column.category;
+        const isCategoryEnd = !nextColumn || nextColumn.category !== column.category;
+        const dividerClasses = [
+          column.isOpcode ? 'matrix-opcode-cell' : 'matrix-flat-cell',
+          isCategoryStart ? 'matrix-category-start' : '',
+          isCategoryEnd ? 'matrix-category-end' : ''
+        ].filter(Boolean).join(' ');
         const value = columnTotals[column.key] || 0;
-        totalRow += `<td class="px-5 py-5 text-right text-sm font-bold border-r border-slate-700">${value.toLocaleString('id-ID')}</td>`;
+        totalRow += `<td class="px-5 py-5 text-right text-sm font-bold border-r border-slate-700 ${dividerClasses}">${value.toLocaleString('id-ID')}</td>`;
         exportTotal.push(value);
       });
-      totalRow += `<td class="px-5 py-5 text-right text-base font-black text-brand-300 bg-slate-950">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+      totalRow += `<td class="px-5 py-5 text-right text-base font-black text-brand-300 bg-slate-950 matrix-total-start">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
       exportTotal.push(grandTotal);
       window.currentExportData.push(exportTotal);
       tableBody.innerHTML = body + totalRow;
