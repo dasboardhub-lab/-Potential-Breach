@@ -1,1201 +1,1628 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics | Breach Monitor</title>
-    
-    <!-- Google Fonts: Plus Jakarta Sans for a highly modern tech look -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
-                            400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
-                            800: '#115e59', 900: '#134e4a', 950: '#042f2e',
-                        },
-                        glass: {
-                            100: 'rgba(255, 255, 255, 0.7)',
-                            200: 'rgba(255, 255, 255, 0.4)',
-                        }
-                    },
-                    animation: {
-                        'float': 'float 3s ease-in-out infinite',
-                        'spin-slow': 'spin 8s linear infinite',
-                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-6px)' },
-                        },
-                        'pulse-glow': {
-                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(20, 184, 166, 0.4)' },
-                            '50%': { boxShadow: '0 0 20px 0 rgba(20, 184, 166, 0.8)' },
-                        },
-                        slideUp: {
-                            '0%': { opacity: 0, transform: 'translateY(20px)' },
-                            '100%': { opacity: 1, transform: 'translateY(0)' },
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Analytics | Breach Monitor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4',
+              400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
+              800: '#115e59', 900: '#134e4a', 950: '#042f2e'
             }
+          },
+          keyframes: {
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(14px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-5px)' } }
+          },
+          animation: { 'slide-up': 'slideUp .45s ease-out both', 'float': 'float 3s ease-in-out infinite' }
         }
-    </script>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    
-    <style>
-        body { background-color: #f1f5f9; position: relative; overflow-x: hidden; }
-        
-        /* Aurora Background Blobs */
-        .blob { position: absolute; filter: blur(80px); z-index: -1; opacity: 0.6; animation: spin-slow 20s linear infinite; }
-        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(147,197,253,0.8) 0%, rgba(255,255,255,0) 70%); }
-        .blob-2 { bottom: 10%; right: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(167,243,208,0.8) 0%, rgba(255,255,255,0) 70%); animation-direction: reverse; }
-        .blob-3 { top: 40%; left: 30%; width: 40vw; height: 40vw; background: radial-gradient(circle, rgba(233,213,255,0.7) 0%, rgba(255,255,255,0) 70%); }
+      }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-        /* Premium Scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { background: #f1f5f9; overflow-x: hidden; }
+    .blob { position: fixed; z-index: -1; pointer-events: none; filter: blur(85px); opacity: .48; border-radius: 9999px; }
+    .blob.one { width: 44vw; height: 44vw; top: -18vw; left: -12vw; background: radial-gradient(circle, #93c5fd 0%, transparent 68%); }
+    .blob.two { width: 52vw; height: 52vw; right: -20vw; bottom: -18vw; background: radial-gradient(circle, #a7f3d0 0%, transparent 68%); }
+    .glass { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.92); box-shadow: 0 12px 38px -16px rgba(15,23,42,.17); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .chip { border: 1px solid #cbd5e1; background: rgba(255,255,255,.8); color: #64748b; transition: .18s ease; }
+    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 5px 14px rgba(15,23,42,.14); }
+    .metric-card { transition: transform .2s ease, box-shadow .2s ease; flex: 1 0 174px; min-width: 174px; }
+    .metric-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(15,23,42,.25); }
+    .stats-total-card { flex: 1 0 215px; min-width: 215px; }
+    #stats-container { display: flex; flex-wrap: nowrap; align-items: stretch; gap: .75rem; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
+    #stats-container > article { scroll-snap-align: start; }
+    #stats-container::-webkit-scrollbar { height: 6px; }
+    #stats-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    .percentage-cell { min-width: 92px; text-align: center; }
+    .percentage-cell .pct { display: block; font-size: 1.05rem; line-height: 1.2; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
+    .percentage-cell .count { display: block; margin-top: 2px; font-size: 9px; color: #94a3b8; font-weight: 600; text-align: center; }
+    .trend-chart-wrap { min-height: 340px; }
+    .trend-chart-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .trend-legend-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex: 0 0 auto; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; background: rgba(255,255,255,.96); }
+    .sticky-head { position: sticky; top: 0; z-index: 20; background: rgba(248,250,252,.97); }
+    .sticky-subhead { position: sticky; top: 42px; z-index: 19; background: rgba(248,250,252,.98); }
+    .sticky-corner { position: sticky; left: 0; top: 0; z-index: 30; background: #f8fafc; }
+    tbody tr:hover td { background-color: rgba(241,245,249,.8); }
+    .copy-cell { cursor: pointer; position: relative; transition: background .15s ease; }
+    .copy-cell:hover { background: #ccfbf1 !important; }
+    .modal-panel { transform: translateY(8px) scale(.98); opacity: 0; transition: .2s ease; }
+    .modal-wrap.open .modal-panel { transform: translateY(0) scale(1); opacity: 1; }
+    .toast-show { transform: translateY(0) !important; opacity: 1 !important; }
+    .toggle:checked { right: 0; border-color: #0d9488; }
+    .toggle:checked + .toggle-track { background: #0d9488; }
+    @media (max-width: 640px) {
+      .toolbar-actions button { flex: 1 1 calc(50% - .4rem); }
+      .metric-card { min-height: 128px; }
+    }
 
-        /* Glass Cards */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
-        }
 
-        /* Toggle Switch Animation */
-        .toggle-checkbox:checked { right: 0; border-color: #14b8a6; }
-        .toggle-checkbox:checked + .toggle-label { background-color: #14b8a6; }
-        .toggle-checkbox:checked + .toggle-label:after { transform: translateX(100%); border-color: white; }
-        
-        /* Table Sticky Fixes with Glass */
-        .sticky-col { position: sticky; left: 0; z-index: 10; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); }
-        .sticky-header { position: sticky; top: 0; z-index: 20; background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(8px); }
-        .sticky-corner { position: sticky; top: 0; left: 0; z-index: 30; background: rgba(248, 250, 252, 0.95); backdrop-filter: blur(8px); }
-        
-        /* Table row hover interactions */
-        tbody tr { transition: all 0.2s ease; }
-        tbody tr:hover td { background-color: rgba(241, 245, 249, 0.5); }
-        
-        /* Copy cell hover reveal - Dynamic Icon */
-        .copy-icon-reveal { opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform: scale(0.5) translateX(-10px); color: #14b8a6; }
-        .copy-cell:hover .copy-icon-reveal { opacity: 1; transform: scale(1) translateX(0); }
-        .copy-cell:hover { transform: scale(1.05); z-index: 5; box-shadow: 0 4px 15px rgba(20, 184, 166, 0.15); border-radius: 6px; }
-        .copy-cell { transition: all 0.2s ease; }
+    /* =========================================================
+       PULSE ANALYTICS — UI / UX REDESIGN
+       ========================================================= */
+    :root {
+      --ink: #17243b;
+      --muted: #718096;
+      --line: #e5ebf3;
+      --surface: #ffffff;
+      --brand: #0f9488;
+      --brand-dark: #0f766e;
+    }
+    body {
+      background: linear-gradient(180deg, #f5f8fc 0%, #eef3f8 58%, #f6f8fb 100%);
+      color: var(--ink);
+      font-feature-settings: "cv11", "ss01";
+    }
+    .blob { opacity: .22; filter: blur(110px); }
+    .app-nav { padding-top: 16px; }
+    .app-topbar {
+      min-height: 76px;
+      background: rgba(255,255,255,.94);
+      border: 1px solid #e6edf5;
+      box-shadow: 0 10px 32px -24px rgba(24,39,75,.35), 0 2px 8px rgba(24,39,75,.035);
+    }
+    .brand-mark { background: linear-gradient(145deg,#0f766e,#14b8a6 68%,#5eead4); box-shadow: 0 8px 18px rgba(13,148,136,.22); }
+    .nav-action {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      min-height:40px; padding:0 12px; border-radius:11px;
+      color:#53627a; background:#fff; border:1px solid #e7edf4;
+      font-size:12px; font-weight:800; transition:all .18s ease;
+    }
+    .nav-action:hover { background:#f0fdfa; color:#0f766e; border-color:#b6e8df; transform:translateY(-1px); }
+    .nav-action.nav-danger:hover { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+    .upload-action {
+      display:inline-flex; align-items:center; justify-content:center; gap:9px;
+      min-height:42px; padding:0 17px; border-radius:12px;
+      color:#fff; background:#142238; font-size:12px; font-weight:900;
+      box-shadow:0 7px 16px rgba(20,34,56,.16); transition:all .18s ease;
+    }
+    .upload-action:hover { background:#0f766e; transform:translateY(-1px); box-shadow:0 10px 20px rgba(13,148,136,.22); }
+    .dashboard-main { gap:22px; }
+    .page-heading { padding:5px 2px 0; }
+    .section-kicker { color:#93a1b5; font-size:9px; line-height:1.2; letter-spacing:.19em; font-weight:900; }
+    .section-title { color:#18263d; font-size:16px; line-height:1.25; font-weight:900; letter-spacing:-.025em; }
+    .heading-note { border:1px solid #dceee9; background:rgba(240,253,250,.8); padding:9px 13px; border-radius:999px; }
+    .surface-card { background:rgba(255,255,255,.94); border:1px solid #e5ebf3; box-shadow:0 10px 32px -26px rgba(15,23,42,.35), 0 2px 8px rgba(15,23,42,.025); }
+    .filter-panel { padding:19px 22px; }
+    .filter-label { display:flex; align-items:center; gap:9px; margin-bottom:11px; color:#53627a; font-size:10px; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
+    .filter-icon { display:inline-flex; width:29px; height:29px; border-radius:9px; align-items:center; justify-content:center; font-size:12px; }
+    .filter-input { height:45px; border:1px solid #dce4ee; border-radius:11px; background:#f9fbfd; padding:0 40px 0 14px; font-size:12px; font-weight:800; color:#27364d; outline:none; transition:.18s ease; }
+    .filter-input:focus { background:#fff; border-color:#38b2a5; box-shadow:0 0 0 3px rgba(20,184,166,.12); }
+    .filter-input:disabled { opacity:.55; cursor:not-allowed; }
+    .select-all-btn { padding:7px 11px; border:1px solid #d8eee8; background:#f0fdfa; color:#0f766e; border-radius:9px; font-size:10px; font-weight:900; transition:.18s ease; }
+    .select-all-btn:hover:not(:disabled) { background:#ccfbf1; }
+    .chip { padding:8px 13px; border-radius:10px; font-size:10px; font-weight:900; border-color:#dce4ee; background:#fff; color:#68778d; }
+    .chip:hover { border-color:#8dd9cd; color:#0f766e; background:#f7fffd; }
+    .chip.active { background:#142238; color:#fff; border-color:#142238; box-shadow:0 4px 10px rgba(20,34,56,.12); }
+    #dbStatus { display:none !important; }
+    .metric-section { min-width:0; }
+    .section-heading-row { padding:0 2px; }
+    .section-meta { color:#8a98ad; font-size:10px; font-weight:800; }
+    #stats-container { gap:11px; padding:2px 2px 9px; scrollbar-width:thin; }
+    #stats-container > article { flex:0 0 178px; min-width:178px; min-height:124px; border-radius:15px; box-shadow:0 4px 14px rgba(25,43,70,.045); }
+    #stats-container > article:first-child { flex-basis:205px; min-width:205px; }
+    #stats-container .metric-card { padding:15px 16px !important; }
+    #stats-container .metric-card p[data-count] { font-size:25px !important; margin-top:9px !important; }
+    #stats-container > article:first-child p[data-count] { font-size:30px !important; }
+    #stats-container .metric-card .text-\[10px\] { font-size:9px; }
+    #stats-container .metric-card .text-\[9px\] { font-size:8px; }
+    .metric-empty { min-width:100%; }
+    .analytics-panel { border-radius:20px; }
+    .panel-heading { background:linear-gradient(100deg,#fff 0%,#fbfefd 100%); border-bottom:1px solid #e9eef4; }
+    .section-icon { width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
+    .standard-pill { display:inline-flex; align-items:center; gap:8px; border:1px solid #fbd5dc; background:#fff5f6; color:#be123c; border-radius:999px; padding:8px 12px; font-size:10px; font-weight:900; white-space:nowrap; }
+    .standard-dot { width:7px; height:7px; border-radius:50%; background:#e11d48; box-shadow:0 0 0 3px #ffe4e8; }
+    /* Compact analytics height so KPI + trend + HUB breakdown fit in one desktop capture */
+    .analytics-grid { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:12px; padding:10px 12px; }
+    .chart-card, .percentage-card { background:#fff; border:1px solid #e3eaf2; border-radius:15px; box-shadow:0 3px 10px rgba(19,35,60,.025); }
+    .chart-card { min-height:360px; padding:12px 14px !important; }
+    .chart-standard-label { display:inline-flex; align-items:center; border-radius:8px; padding:5px 8px; color:#be123c; background:#fff1f2; border:1px solid #ffe0e5; font-size:9px; font-weight:900; white-space:nowrap; }
+    .trend-chart-wrap { min-height:0; display:flex; flex-direction:column; justify-content:center; }
+    .trend-chart-wrap svg { display:block; width:100%; height:210px; overflow:visible; }
+    .chart-footnote { border-top:1px solid #edf1f6; padding-top:7px; color:#9aa6b7; font-size:8px; line-height:1.4; }
+    .percentage-card { min-height:360px; display:flex; flex-direction:column; }
+    .table-card-heading { background:#f9fbfd; border-bottom:1px solid #e8edf3; flex:0 0 auto; padding:9px 12px !important; }
+    .table-unit-label { color:#8291a6; background:#fff; border:1px solid #e4eaf1; padding:4px 7px; border-radius:7px; font-size:8px; font-weight:900; white-space:nowrap; }
+    .percentage-table { min-width:760px; height:auto; }
+    .percentage-table th { font-size:7px; letter-spacing:.055em; line-height:1.2; padding:6px 4px; height:32px; }
+    .percentage-table td { padding:4px 4px !important; }
+    .percentage-table .pct { font-size:11px !important; line-height:1.1 !important; font-weight:800 !important; }
+    .percentage-table .count { font-size:7px !important; margin-top:1px !important; }
+    .percentage-table tbody { height:100%; }
+    .percentage-table tbody tr:not(.bg-slate-900) { transition:background .15s ease; }
+    .percentage-table tbody tr:not(.bg-slate-900):hover { background:#f8fbfd; }
+    .percentage-table tbody tr.global-total-row { position:sticky; bottom:0; z-index:5; }
+    .percentage-table tbody tr.global-total-row td {
+      padding:5px 4px !important;
+      background:#f8fafc !important;
+      border-top:1px solid #dce5ef !important;
+      border-bottom:0 !important;
+      border-color:#e2e8f0 !important;
+    }
+    .percentage-table tbody tr.global-total-row .pct {
+      font-size:10px !important; line-height:1.1 !important; font-weight:800 !important;
+    }
+    .percentage-table tbody tr.global-total-row .count {
+      display:block; font-size:7px !important; line-height:1.1 !important;
+      margin-top:2px !important; color:#8b98aa !important; font-weight:600 !important;
+    }
+    .percentage-table .global-total-label { background:#f8fafc !important; color:#53627a !important; }
+    .percentage-table .global-total-title { display:block; font-size:7px; line-height:1.15; font-weight:900; letter-spacing:.035em; text-transform:uppercase; color:#53627a; }
+    .percentage-table .global-total-count { display:block; margin-top:2px; font-size:6.5px; line-height:1.1; font-weight:600; color:#94a3b8; }
+    .percentage-table tbody tr.global-total-row:hover td { background:#f8fafc !important; }
+    .percentage-table-wrap { display:flex; flex:1 1 auto; min-height:0; overflow:auto; }
+    .table-card-foot { border-top:1px solid #edf1f6; background:#fafcfe; color:#8795a9; font-size:8px; display:flex; align-items:center; gap:7px; padding:6px 10px !important; }
+    .legend-alert { display:inline-block; width:7px; height:7px; border-radius:50%; background:#e11d48; }
+    .matrix-panel { border-radius:20px; box-shadow:0 10px 32px -26px rgba(15,23,42,.35),0 2px 8px rgba(15,23,42,.025); }
+    .matrix-heading { background:#fff; border-bottom:1px solid #e7edf4; }
+    .matrix-icon { width:38px; height:38px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; background:#142238; color:#fff; flex:0 0 auto; }
+    .matrix-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 13px; border:1px solid #e0e7ef; background:#fff; color:#56657c; border-radius:10px; font-size:10px; font-weight:900; transition:.18s ease; }
+    .matrix-action:hover:not(:disabled) { border-color:#b9e5dc; background:#f0fdfa; color:#0f766e; transform:translateY(-1px); }
+    .matrix-action:disabled { opacity:.4; cursor:not-allowed; }
+    .matrix-action-primary { background:#e9faf6; border-color:#c3eee4; color:#0f766e; }
+    .matrix-action-primary:hover:not(:disabled) { background:#0f766e; color:#fff; border-color:#0f766e; }
+    #tableWrapper { background:#fff; }
+    #dataTable thead th { font-size:9px !important; letter-spacing:.08em; padding:13px 15px !important; }
+    #dataTable tbody td { padding-top:12px !important; padding-bottom:12px !important; }
+    #dataTable tbody tr:nth-child(even):not(.bg-slate-900) { background:#fbfcfe; }
+    #dataTable tbody tr:hover td { background:#f0fdfa; }
+    .copy-cell:hover { color:#0f766e !important; }
+    .empty-icon { background:#f5f9fc; border:1px solid #e7eef5; color:#a8b5c6; }
+    .app-footer { padding:2px 0 8px; }
+    .flatpickr-calendar { border-radius:14px !important; border:1px solid #e3eaf2 !important; box-shadow:0 15px 35px rgba(15,23,42,.14) !important; overflow:hidden; }
+    .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange { background:#0f9488 !important; border-color:#0f9488 !important; }
+    .modal-panel { border:1px solid #e5ebf3; }
+    @media (min-width: 1280px) and (max-height: 950px) {
+      .panel-heading { padding-top:10px !important; padding-bottom:10px !important; }
+      .analytics-grid { padding-top:8px; padding-bottom:8px; gap:10px; }
+      .chart-card, .percentage-card { min-height:340px; }
+      .chart-card { padding:10px 12px !important; }
+      .trend-chart-wrap svg { height:190px; }
+      .percentage-table th { height:29px; padding:5px 4px; }
+      .percentage-table td { padding:3px 4px !important; }
+      .table-card-heading { padding-top:8px !important; padding-bottom:8px !important; }
+      .table-card-foot { padding-top:5px !important; padding-bottom:5px !important; }
+    }
+    @media (max-width: 1279px) {
+      .analytics-grid { grid-template-columns:minmax(0,1fr); }
+      .chart-card,.percentage-card { min-height:unset; }
+      .trend-chart-wrap svg { height:240px; }
+    }
+    @media (max-width: 700px) {
+      .app-nav { padding:10px 10px 0; }
+      .app-topbar { min-height:64px; padding:8px 10px; border-radius:15px; }
+      .brand-mark { width:37px; height:37px; border-radius:10px; }
+      .nav-action { min-width:37px; min-height:37px; padding:0 10px; }
+      .upload-action { min-height:38px; padding:0 12px; }
+      .dashboard-main { padding-top:18px; gap:17px; }
+      .page-heading h2 { font-size:22px; }
+      .filter-panel { padding:15px; }
+      #stats-container > article { flex-basis:158px; min-width:158px; min-height:116px; }
+      #stats-container > article:first-child { flex-basis:178px; min-width:178px; }
+      .analytics-grid { padding:10px; gap:10px; }
+      .chart-card { padding:14px; }
+      .trend-chart-wrap svg { height:220px; }
+      .matrix-heading { padding:14px; }
+      .toolbar-actions { width:100%; }
+      .matrix-action { flex:1 1 auto; padding:9px 8px; font-size:9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
 
-        /* Staggered Delay Utility */
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-        .delay-3 { animation-delay: 0.3s; }
-        .delay-4 { animation-delay: 0.4s; }
-    </style>
+  </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-200 selection:text-brand-900">
+<body class="min-h-screen text-slate-800 font-sans selection:bg-brand-200 selection:text-brand-900">
+  <div class="blob one"></div><div class="blob two"></div>
 
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-
-    <nav class="pt-4 px-4 sm:px-6 lg:px-8 relative z-40">
-        <div class="max-w-[1600px] mx-auto">
-            <div class="glass-panel rounded-2xl flex justify-between items-center h-16 sm:h-20 px-6 transition-all duration-300">
-                <!-- Logo & Title -->
-                <div class="flex items-center gap-4 group cursor-pointer">
-                    <div class="bg-gradient-to-tr from-brand-600 to-emerald-400 w-12 h-12 rounded-xl text-white flex items-center justify-center shadow-[0_4px_20px_rgba(20,184,166,0.4)] transform transition-transform group-hover:rotate-12 duration-500">
-                        <i class="fa-solid fa-bolt text-xl animate-float"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">Pulse<span class="text-brand-600">Analytics</span></h1>
-                        <p class="text-[11px] text-brand-600 font-bold uppercase tracking-[0.2em]">Logistics Intelligence</p>
-                    </div>
-                </div>
-                
-                <!-- Actions -->
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <button id="openFopModalBtn" class="text-slate-600 hover:text-brand-600 hover:bg-brand-50/50 bg-transparent px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 flex items-center gap-2 group">
-                        <i class="fa-solid fa-layer-group group-hover:animate-bounce"></i> 
-                        <span class="hidden md:inline">Grup FOP</span>
-                    </button>
-                    
-                    <button id="openDeleteModalBtn" class="text-slate-600 hover:text-rose-600 hover:bg-rose-50/50 bg-transparent px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 flex items-center gap-2 group">
-                        <i class="fa-solid fa-trash-can group-hover:animate-pulse"></i> 
-                        <span class="hidden md:inline">Hapus</span>
-                    </button>
-
-                    <div class="w-px h-6 bg-slate-200 hidden sm:block mx-2"></div>
-
-                    <button id="uploadCsvBtn" class="relative overflow-hidden bg-slate-900 hover:bg-brand-600 text-white shadow-lg shadow-slate-900/20 hover:shadow-brand-500/40 px-6 py-3 rounded-xl text-sm font-bold transition-all duration-500 flex items-center gap-3 transform hover:-translate-y-1 group">
-                        <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-                        <i class="fa-solid fa-cloud-arrow-up relative z-10 group-hover:-translate-y-1 transition-transform"></i>
-                        <span class="hidden sm:inline relative z-10">Upload Data</span>
-                    </button>
-                    <input type="file" id="fileInput" class="hidden" multiple accept=".csv">
-                </div>
-            </div>
+  <nav class="app-nav relative z-30 px-3 sm:px-6 pt-4">
+    <div class="app-topbar max-w-[1720px] mx-auto rounded-2xl px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="brand-mark w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0"><i class="fa-solid fa-bolt text-xl"></i></div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">Pulse<span class="text-brand-600">Analytics</span></h1>
+          <p class="text-[9px] sm:text-[10px] uppercase tracking-[.2em] font-extrabold text-slate-500">Logistics Intelligence · EDD Monitor</p>
         </div>
-    </nav>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openFopModalBtn" type="button" class="nav-action" title="Atur Grup FOP"><i class="fa-solid fa-layer-group"></i><span class="hidden md:inline">Grup FOP</span></button>
+        <button id="openDeleteModalBtn" type="button" class="nav-action nav-danger" title="Hapus data"><i class="fa-solid fa-trash-can"></i><span class="hidden md:inline">Hapus Data</span></button>
+        <button id="reloadDataBtn" type="button" class="nav-action" title="Muat ulang data Supabase"><i class="fa-solid fa-rotate-right"></i><span class="hidden lg:inline">Refresh</span></button>
+        <button id="uploadCsvBtn" type="button" class="upload-action"><i class="fa-solid fa-cloud-arrow-up"></i><span class="hidden sm:inline">Upload Data</span></button>
+        <input id="fileInput" type="file" class="hidden" accept=".csv,text/csv" multiple />
+      </div>
+    </div>
+  </nav>
 
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-8 relative z-10">
-        
-        <div class="glass-panel rounded-2xl p-6 sm:p-8 shrink-0 flex flex-col md:flex-row gap-8 opacity-0 animate-slide-up">
-            
-            <!-- Date Range -->
-            <div class="w-full md:w-1/3 lg:w-1/4">
-                <label class="flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-3">
-                    <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center"><i class="fa-regular fa-calendar-days text-[10px]"></i></div>
-                    Periode Waktu
-                </label>
-                <div class="relative group">
-                    <input type="text" id="dateFilter" disabled placeholder="Pilih rentang tanggal..." class="w-full border-2 border-slate-200 hover:border-brand-400 rounded-xl pl-4 pr-10 py-3 bg-white/80 focus:bg-white text-slate-800 text-sm font-bold focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none disabled:opacity-50 transition-all cursor-pointer shadow-sm">
-                    <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs transition-transform group-hover:translate-y-1"></i>
-                </div>
-            </div>
+  <main class="dashboard-main relative z-10 max-w-[1720px] mx-auto px-3 sm:px-6 py-6 flex flex-col gap-5">
+    <section class="page-heading flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div>
+        <p class="section-kicker">OPERATIONAL OVERVIEW</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">Monitoring Distribusi AWB</h2>
+        <p class="text-sm text-slate-500 mt-1">Pantau kesiapan paket berdasarkan EDD, HUB tujuan, dan posisi opcode terakhir.</p>
+      </div>
+      <div class="heading-note flex items-center gap-2 self-start md:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="text-xs font-bold text-slate-600">Pulse Analytics Workspace</span>
+      </div>
+    </section>
 
-            <!-- Hub Filter -->
-            <div class="flex-1 flex flex-col">
-                <div class="flex justify-between items-center mb-3">
-                    <label class="flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest">
-                        <div class="w-6 h-6 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-map-location-dot text-[10px]"></i></div>
-                        Saring Destinasi (HUB)
-                    </label>
-                    <button id="selectAllHubsBtn" class="text-xs text-brand-600 hover:text-brand-800 bg-brand-50 px-3 py-1 rounded-md font-bold transition-colors disabled:opacity-50" disabled>Deselect Semua</button>
-                </div>
-                <div id="hubButtonsContainer" class="flex flex-wrap gap-2 max-h-[90px] overflow-y-auto pr-2 custom-scrollbar pb-1">
-                    <div class="text-sm text-slate-400 font-medium py-2 flex items-center gap-2"><i class="fa-solid fa-circle-notch fa-spin"></i> Menunggu data...</div>
-                </div>
-            </div>
+    <section class="filter-panel surface-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-[285px_minmax(0,1fr)] gap-5">
+      <div class="filter-date">
+        <label class="filter-label" for="dateFilter"><span class="filter-icon bg-indigo-50 text-indigo-600"><i class="fa-regular fa-calendar"></i></span>Periode EDD</label>
+        <div class="relative">
+          <input id="dateFilter" type="text" disabled placeholder="Pilih rentang tanggal..." class="filter-input w-full pr-10" />
+          <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
         </div>
-
-        <div id="stats-container" class="w-full grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
-            <!-- Data statistik dinamis akan muncul di sini dengan efek staggered -->
-            <div class="col-span-full text-sm text-slate-400 font-medium py-12 text-center glass-panel rounded-2xl border border-dashed border-slate-300 flex flex-col items-center gap-3">
-                <i class="fa-solid fa-chart-pie text-3xl text-slate-300"></i>
-                Belum ada data untuk dianalisis
-            </div>
+        <p class="text-[11px] text-slate-400 mt-2">Menggunakan <code>expect_delivery_tm</code> / <code>expect_delivery_time</code>.</p>
+      </div>
+      <div class="filter-hubs min-w-0">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <label class="filter-label mb-0"><span class="filter-icon bg-rose-50 text-rose-600"><i class="fa-solid fa-map-location-dot"></i></span>Filter HUB Tujuan</label>
+          <button id="selectAllHubsBtn" disabled class="select-all-btn">Deselect Semua</button>
         </div>
-
-        <div class="glass-panel rounded-2xl flex-1 flex flex-col overflow-hidden min-h-[60vh] relative opacity-0 animate-slide-up delay-3 shadow-xl">
-            
-            <!-- Table Header Toolbar -->
-            <div class="px-6 py-5 border-b border-slate-200/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/40 z-20">
-                <div class="flex items-center gap-5">
-                    <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2 tracking-tight">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-800 to-slate-900 text-white flex items-center justify-center"><i class="fa-solid fa-table-cells-large text-xs"></i></div>
-                        Matrix Explorer
-                    </h2>
-                    
-                    <div class="h-6 w-px bg-slate-300 hidden sm:block"></div>
-                    
-                    <div class="flex items-center gap-3 group">
-                        <div class="relative inline-block w-10 h-6 align-middle select-none">
-                            <input type="checkbox" id="showDestStagingToggle" checked disabled class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-2 border-slate-200 appearance-none cursor-pointer transition-all duration-300 z-10 top-0 left-0 disabled:opacity-50"/>
-                            <label for="showDestStagingToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 cursor-pointer transition-colors duration-300"></label>
-                        </div>
-                        <span class="text-xs font-bold text-slate-600 tracking-wide uppercase transition-colors group-hover:text-brand-600">Level Staging</span>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                    <button id="copyAwbBtn" disabled class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md" title="Salin hanya deretan nomor resi">
-                        <i class="fa-regular fa-copy text-slate-400"></i> Resi (Murni)
-                    </button>
-                    <button id="copyReportBtn" disabled class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md" title="Salin dengan format laporan (Hub & Kategori)">
-                        <i class="fa-solid fa-clipboard-list text-brand-500"></i> Laporan (Share)
-                    </button>
-                    <button id="exportBtn" disabled class="flex-1 sm:flex-none bg-brand-50 hover:bg-brand-600 hover:text-white text-brand-700 border border-brand-200 hover:border-brand-600 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md group">
-                        <i class="fa-solid fa-download group-hover:animate-bounce"></i> Export CSV
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Table Wrapper -->
-            <div class="flex-1 overflow-auto relative bg-transparent" id="tableWrapper" style="-webkit-overflow-scrolling: touch;">
-                
-                <!-- Empty State Minimalist -->
-                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-8 z-10 bg-white/50 backdrop-blur-sm">
-                    <div class="relative w-24 h-24 mb-6 group">
-                        <div class="absolute inset-0 bg-brand-100 rounded-full blur-xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
-                        <div class="relative w-full h-full bg-white rounded-3xl flex items-center justify-center border border-slate-100 shadow-xl transform group-hover:rotate-6 transition-transform">
-                            <i class="fa-solid fa-ghost text-4xl text-slate-300"></i>
-                        </div>
-                    </div>
-                    <p class="text-xl font-extrabold text-slate-700">Tidak ada matriks data</p>
-                    <p class="text-sm mt-2 max-w-sm text-center text-slate-500 font-medium">Unggah file CSV baru atau sesuaikan parameter filter Anda.</p>
-                </div>
-
-                <!-- Main Data Table -->
-                <table id="dataTable" class="w-full text-left border-collapse hidden">
-                    <thead id="tableHead" class="bg-white/80 text-slate-600 backdrop-blur-md">
-                        <!-- Dynamic Header goes here -->
-                    </thead>
-                    <tbody id="tableBody" class="divide-y divide-slate-200/50 bg-white/40">
-                        <!-- Dynamic Rows go here -->
-                    </tbody>
-                </table>
-            </div>
+        <div id="hubButtonsContainer" class="flex flex-wrap gap-2 max-h-24 overflow-y-auto pr-1">
+          <span class="text-sm text-slate-400 py-2"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Menunggu data...</span>
         </div>
-    </main>
+      </div>
+    </section>
 
-    
-    <!-- FOP Group Modal (Glassmorphism) -->
-    <div id="fopModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-        <div class="absolute inset-0 bg-slate-900/30 backdrop-blur-md transition-opacity" id="fopModalBackdrop"></div>
-        <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh] relative z-10 transform scale-95 opacity-0 transition-all duration-400 cubic-bezier(0.34, 1.56, 0.64, 1)" id="fopModalContent">
-            
-            <div class="px-8 py-6 border-b border-slate-200/50 flex justify-between items-center">
-                <div>
-                    <h3 class="font-extrabold text-2xl text-slate-900 tracking-tight flex items-center gap-3">
-                        <i class="fa-solid fa-shapes text-brand-500"></i> Kategori Grup FOP
-                    </h3>
-                    <p class="text-sm font-medium text-slate-500 mt-1">Atur pengelompokan kode resi untuk matriks analitik.</p>
-                </div>
-                <button id="closeFopModalBtn" class="text-slate-400 hover:text-rose-500 hover:bg-rose-50 w-10 h-10 rounded-xl flex items-center justify-center transition-all transform hover:rotate-90">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            
-            <div class="p-8 overflow-y-auto flex-1 bg-slate-50/50">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
-                    <div class="flex flex-col md:flex-row gap-5 items-end relative z-10">
-                        <div class="flex-1 w-full">
-                            <label class="block text-[11px] font-extrabold text-slate-500 mb-2 uppercase tracking-widest">Nama Kategori</label>
-                            <input type="text" id="fopCategoryInput" class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-800 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 outline-none transition-all" placeholder="Misal: Reguler">
-                        </div>
-                        <div class="flex-[2] w-full">
-                            <label class="block text-[11px] font-extrabold text-slate-500 mb-2 uppercase tracking-widest">Nilai FOP (Koma)</label>
-                            <input type="text" id="fopValuesInput" class="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-800 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 outline-none transition-all" placeholder="REG, OKE, YES">
-                        </div>
-                        <div class="flex gap-2 w-full md:w-auto">
-                            <button id="addFopGroupBtn" class="bg-slate-900 hover:bg-brand-600 text-white px-6 py-3 rounded-xl text-sm font-bold transition-all w-full md:w-auto flex items-center justify-center gap-2 transform hover:-translate-y-1 hover:shadow-lg">
-                                <i class="fa-solid fa-plus"></i> Simpan
-                            </button>
-                            <button id="cancelEditFopBtn" class="hidden bg-white hover:bg-slate-100 border-2 border-slate-200 text-slate-700 px-6 py-3 rounded-xl text-sm font-bold transition-all w-full md:w-auto">
-                                Batal
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50/80 border-b border-slate-200 uppercase text-[10px] font-extrabold tracking-widest text-slate-500">
-                            <tr>
-                                <th class="px-6 py-4 w-1/3">Kategori</th>
-                                <th class="px-6 py-4">Kode FOP</th>
-                                <th class="px-6 py-4 text-center w-24">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fopGroupTableBody" class="divide-y divide-slate-100 bg-white">
-                            <!-- Dynamic rows -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+    <!-- Status payload tetap tersedia untuk logika aplikasi, tetapi banner besar dihilangkan dari UI. -->
+    <div id="dbStatus" class="sr-only" aria-hidden="true">
+      <span id="dbStatusIcon"></span><p id="dbStatusTitle"></p><p id="dbStatusMessage"></p>
     </div>
 
-    <!-- Hapus Data Modal -->
-    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" id="deleteModalBackdrop"></div>
-        <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden flex flex-col relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="deleteModalContent">
-            <div class="px-8 py-6 border-b border-slate-200/50 bg-white/50">
-                <h3 class="font-extrabold text-xl text-slate-900 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-fire"></i></div>
-                    Hapus Data
-                </h3>
-            </div>
-            <div class="p-8 bg-white flex-1">
-                <div class="flex flex-col gap-5">
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-2 uppercase tracking-widest">Kriteria Penghapusan</label>
-                        <select id="deleteCriteriaSelect" class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-rose-400 focus:ring-4 focus:ring-rose-400/20 outline-none bg-white cursor-pointer hover:border-rose-300 transition-colors">
-                            <option value="bulan">Berdasarkan Bulan (EDD)</option>
-                            <option value="destinasi">Berdasarkan Destinasi (HUB)</option>
-                            <option value="fop">Berdasarkan Kategori Grup FOP</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-slate-500 mb-2 uppercase tracking-widest">Pilih Target</label>
-                        <select id="deleteValueSelect" class="w-full border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:border-rose-400 focus:ring-4 focus:ring-rose-400/20 outline-none bg-white cursor-pointer hover:border-rose-300 transition-colors">
-                            <!-- Options -->
-                        </select>
-                    </div>
-                </div>
-                <div class="mt-6 p-4 bg-rose-50 border border-rose-100 rounded-xl flex gap-4 items-start">
-                    <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5 text-lg animate-pulse"></i>
-                    <p class="text-xs font-semibold text-rose-700 leading-relaxed">
-                        Data yang dihapus dari server Cloud tidak dapat dikembalikan. Pastikan pilihan Anda sudah benar.
-                    </p>
-                </div>
-            </div>
-            <div class="px-8 py-5 border-t border-slate-200/50 bg-slate-50/80 flex justify-end gap-3">
-                <button id="cancelDeleteBtn" class="bg-white hover:bg-slate-100 border-2 border-slate-200 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-bold transition-all">Batal</button>
-                <button id="confirmDeleteBtn" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-rose-500/30" disabled>
-                    <i class="fa-solid fa-trash-can"></i> Eksekusi Hapus
-                </button>
-            </div>
-        </div>
-    </div>
+    <section class="metric-section">
+      <div class="section-heading-row flex items-center justify-between gap-3 mb-3">
+        <div><p class="section-kicker">RINGKASAN</p><h2 class="section-title">KPI Operasional</h2></div>
+        <span class="section-meta"><i class="fa-solid fa-filter mr-1.5"></i>Mengikuti filter aktif</span>
+      </div>
+      <section id="stats-container" class="flex flex-nowrap items-stretch gap-3 overflow-x-auto pb-2">
+        <div class="metric-empty surface-card rounded-2xl p-8 text-center text-slate-400"><i class="fa-solid fa-chart-pie text-2xl mb-2"></i><p class="font-semibold">Belum ada data untuk dianalisis</p></div>
+      </section>
+    </section>
 
-    <!-- Centered Upload Result Modal -->
-    <div id="uploadResultModal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" id="uploadResultBackdrop"></div>
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col relative z-10 transform scale-50 opacity-0 transition-all duration-500 cubic-bezier(0.34, 1.56, 0.64, 1)" id="uploadResultContent">
-            <div class="p-10 text-center flex flex-col items-center relative overflow-hidden">
-                <div class="absolute -top-20 -right-20 w-40 h-40 bg-brand-400 rounded-full blur-3xl opacity-20"></div>
-                
-                <div class="relative w-20 h-20 mb-6">
-                    <div class="absolute inset-0 bg-brand-100 rounded-full animate-ping opacity-75"></div>
-                    <div class="relative w-full h-full bg-gradient-to-br from-brand-400 to-brand-600 rounded-full flex items-center justify-center shadow-lg shadow-brand-500/40 text-white text-3xl">
-                        <i class="fa-solid fa-check"></i>
-                    </div>
-                </div>
-                
-                <h3 class="font-extrabold text-2xl text-slate-900 mb-2">Sinkronisasi Sukses!</h3>
-                <p class="text-sm font-medium text-slate-500 mb-8">Data CSV telah berhasil di-upsert ke database cloud.</p>
-                
-                <div class="bg-slate-50/80 p-5 rounded-2xl w-full mb-8 border border-slate-100 shadow-inner">
-                    <p class="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-2">Total Baris Diproses</p>
-                    <p class="text-5xl font-black text-slate-800 tracking-tighter" id="uploadResultCount">0</p>
-                </div>
-                
-                <button id="closeUploadResultBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all shadow-xl hover:shadow-slate-900/30 transform hover:-translate-y-1">
-                    Lanjutkan
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Elegant Toast Notification -->
-    <div id="toast" class="fixed bottom-8 right-8 bg-white/90 backdrop-blur-xl text-slate-800 px-5 py-4 rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border border-slate-200 transform transition-all duration-500 translate-y-32 opacity-0 pointer-events-none z-[120] flex items-center gap-4">
-        <div id="toastIconWrapper" class="w-10 h-10 rounded-full flex items-center justify-center bg-brand-50 text-brand-500">
-            <i id="toastIcon" class="fa-solid fa-check text-lg"></i>
-        </div>
+    <section id="hubPercentagePanel" class="analytics-panel surface-card rounded-2xl overflow-hidden">
+      <div class="panel-heading px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <p id="toastTitle" class="text-sm font-extrabold text-slate-900">Sukses</p>
-            <p id="toastMessage" class="text-xs font-medium text-slate-500 mt-0.5">Tindakan berhasil dilakukan.</p>
+          <p class="section-kicker">ANALISIS KOMPOSISI & TREN</p>
+          <h2 class="section-title flex items-center gap-2 mt-1"><span class="section-icon bg-emerald-50 text-emerald-700"><i class="fa-solid fa-chart-pie"></i></span>Persentase Kategori per HUB</h2>
+          <p class="text-xs text-slate-500 mt-1">Komposisi kategori dihitung dari total AWB unik pada masing-masing HUB.</p>
         </div>
-    </div>
+        <div class="standard-pill"><span class="standard-dot"></span>Standar Mid Mile Region ≤ 5%</div>
+      </div>
 
-    <!-- Cinematic Loading Overlay -->
-    <div id="upload-overlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex-col items-center justify-center p-6 text-center">
-        <div class="bg-white/10 backdrop-blur-2xl p-10 rounded-3xl border border-white/20 flex flex-col items-center max-w-sm w-full shadow-2xl">
-            <div class="relative w-16 h-16 mb-6">
-                <div class="absolute inset-0 border-4 border-brand-500/20 rounded-full"></div>
-                <div class="absolute inset-0 border-4 border-brand-400 rounded-full border-t-transparent animate-spin"></div>
-                <i class="fa-solid fa-bolt absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-brand-300 text-xl animate-pulse"></i>
+      <div class="analytics-grid grid grid-cols-1 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] gap-4 p-3 sm:p-4 items-stretch">
+        <section class="chart-card min-w-0 rounded-2xl p-4 sm:p-5 flex flex-col" aria-label="Tren gabungan Mid Mile Region dan Transport tujuh hari terakhir">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1.5">
+            <div>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-2"><span class="section-icon bg-teal-50 text-teal-700"><i class="fa-solid fa-chart-line"></i></span>Tren 7 Hari Terakhir</h3>
+              <p class="text-[11px] text-slate-500 mt-1">Mid Mile Region + Transport · berdasarkan tanggal EDD</p>
             </div>
-            <p class="text-lg font-extrabold text-white tracking-wide" id="loadingTitle">Memproses Matriks...</p>
-            <p class="text-sm font-medium text-slate-300 mt-2" id="loadingDesc">Berinteraksi dengan Cloud Database</p>
+            <span class="chart-standard-label">Batas 5%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] font-bold text-slate-600 mb-1.5">
+            <span class="inline-flex items-center gap-2"><i class="trend-legend-dot" style="background:#0d9488"></i>Region + Transport</span>
+            <span class="inline-flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-rose-500"></span>Standar 5%</span>
+          </div>
+          <div id="hubTrendChart" class="trend-chart-wrap flex-1 min-w-0" aria-live="polite">
+            <div class="h-full min-h-[210px] flex items-center justify-center text-xs text-slate-400">Menunggu data...</div>
+          </div>
+          <div class="chart-footnote mt-2"><i class="fa-solid fa-circle-info mr-1"></i>Grafik mengikuti HUB terpilih dan memakai 7 tanggal kalender terakhir, tanpa filter rentang EDD.</div>
+        </section>
+
+        <section class="percentage-card min-w-0 rounded-2xl overflow-hidden flex flex-col" aria-label="Tabel persentase kategori per HUB">
+          <div class="table-card-heading px-4 py-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm text-slate-800">Rincian Persentase per HUB</h3>
+              <span class="table-unit-label">% · jumlah AWB</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Mid Mile Region dan Transport ditampilkan terpisah, tanpa breakdown opcode.</p>
+          </div>
+          <div class="percentage-table-wrap" style="-webkit-overflow-scrolling:touch">
+            <table class="percentage-table w-full min-w-[760px] text-center border-collapse table-fixed">
+              <thead id="hubPercentageHead" class="bg-slate-50 text-slate-500"></thead>
+              <tbody id="hubPercentageBody" class="divide-y divide-slate-100">
+                <tr><td class="px-4 py-8 text-center text-sm text-slate-400">Menunggu data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-card-foot px-3 py-2.5"><span class="legend-alert"></span>Mid Mile Region di atas 5% ditandai merah. Total setiap HUB = 100%.</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="matrix-panel surface-card rounded-2xl overflow-hidden min-h-[55vh] flex flex-col">
+      <div class="matrix-heading px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="matrix-icon"><i class="fa-solid fa-table-cells-large"></i></span>
+          <div><p class="section-kicker">DETAIL DATA</p><h2 class="section-title mt-0.5">Matrix Explorer</h2><p class="text-[11px] text-slate-500 mt-0.5">Rincian AWB per HUB, staging, kategori, dan kode FOP.</p></div>
+          <span class="hidden sm:block h-9 w-px bg-slate-200 mx-1"></span>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="relative inline-flex items-center w-10 h-6"><input type="checkbox" id="showDestStagingToggle" checked disabled class="toggle appearance-none absolute left-0 top-0 w-6 h-6 rounded-full bg-white border-2 border-slate-300 transition-all z-10 cursor-pointer"/><span class="toggle-track absolute inset-0 rounded-full bg-slate-300 transition-colors"></span></span>
+            Level Staging
+          </label>
         </div>
+        <div class="toolbar-actions flex flex-wrap gap-2">
+          <button id="copyAwbBtn" disabled class="matrix-action"><i class="fa-regular fa-copy"></i><span>Resi Murni</span></button>
+          <button id="copyReportBtn" disabled class="matrix-action"><i class="fa-solid fa-clipboard-list"></i><span>Laporan Share</span></button>
+          <button id="exportBtn" disabled class="matrix-action matrix-action-primary"><i class="fa-solid fa-download"></i><span>Export CSV</span></button>
+        </div>
+      </div>
+      <div id="tableWrapper" class="relative flex-1 overflow-auto" style="-webkit-overflow-scrolling:touch">
+        <div id="empty-state" class="absolute inset-0 min-h-[360px] flex flex-col items-center justify-center text-center p-8 bg-white/70 z-10">
+          <div class="empty-icon w-16 h-16 rounded-2xl flex items-center justify-center mb-4"><i class="fa-solid fa-box-open text-2xl"></i></div>
+          <p class="font-extrabold text-lg text-slate-700">Belum ada matriks data</p><p class="text-sm text-slate-500 mt-2 max-w-sm">Unggah file CSV atau sesuaikan filter periode dan HUB untuk menampilkan rincian AWB.</p>
+        </div>
+        <table id="dataTable" class="hidden w-full text-left border-collapse min-w-max">
+          <thead id="tableHead"></thead><tbody id="tableBody" class="divide-y divide-slate-200/70"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="app-footer text-[11px] text-slate-400 text-center">Pulse Analytics · Klasifikasi Mid Mile berdasarkan Destination HUB dan Latest Opcode Location.</p>
+  </main>
+
+  <!-- FOP modal -->
+  <div id="fopModal" class="modal-wrap hidden fixed inset-0 z-50 p-3 sm:p-6 items-center justify-center">
+    <div class="modal-backdrop absolute inset-0 bg-slate-950/40 backdrop-blur-sm"></div>
+    <div class="modal-panel relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 sm:px-7 py-5 border-b border-slate-200 flex items-center justify-between"><div><h3 class="text-xl font-extrabold">Kategori Grup FOP</h3><p class="text-xs sm:text-sm text-slate-500 mt-1">Atur kode yang akan dikelompokkan ke kategori analitik.</p></div><button data-close="fopModal" class="w-10 h-10 rounded-xl hover:bg-rose-50 hover:text-rose-600 text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="p-5 sm:p-7 overflow-y-auto bg-slate-50/60">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5">
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_2fr_auto] gap-3 items-end">
+            <div><label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-2">Nama Kategori</label><input id="fopCategoryInput" class="w-full border-2 border-slate-200 rounded-xl px-3 py-3 text-sm font-semibold outline-none focus:border-brand-500" placeholder="Contoh: Mid Mile" /></div>
+            <div><label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-2">Nilai FOP / Opcode (pisahkan koma)</label><input id="fopValuesInput" class="w-full border-2 border-slate-200 rounded-xl px-3 py-3 text-sm font-semibold outline-none focus:border-brand-500" placeholder="Contoh: 83, 41" /></div>
+            <div class="flex gap-2"><button id="addFopGroupBtn" class="bg-slate-900 hover:bg-brand-700 text-white rounded-xl px-5 py-3 text-sm font-bold"><i class="fa-solid fa-plus mr-1"></i>Simpan</button><button id="cancelEditFopBtn" class="hidden bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold">Batal</button></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500"><tr><th class="text-left px-5 py-4">Kategori</th><th class="text-left px-5 py-4">Kode FOP</th><th class="text-center px-5 py-4">Aksi</th></tr></thead><tbody id="fopGroupTableBody" class="divide-y divide-slate-100"></tbody></table></div></div>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // State variables
-        let globalRawData = [];
-        let availableDates = new Set();
-        let availableHubs = new Set();
-        let fopGroupConfig = JSON.parse(localStorage.getItem('awbFopGroupConfig')) || [];
-        let editingFopIndex = -1;
-        let fpDateFilterInstance = null; 
-        let isAllSelected = true;
+  <!-- Delete modal -->
+  <div id="deleteModal" class="modal-wrap hidden fixed inset-0 z-50 p-3 sm:p-6 items-center justify-center">
+    <div class="modal-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-sm"></div>
+    <div class="modal-panel relative z-10 bg-white rounded-3xl shadow-2xl border border-white w-full max-w-md overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-200"><h3 class="font-extrabold text-xl flex items-center gap-3"><span class="w-10 h-10 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></span>Hapus Data AWB</h3></div>
+      <div class="p-6">
+        <label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-2">Kriteria penghapusan</label>
+        <select id="deleteCriteriaSelect" class="w-full border-2 border-slate-200 rounded-xl px-3 py-3 text-sm font-bold mb-4"><option value="bulan">Berdasarkan Bulan EDD</option><option value="destinasi">Berdasarkan HUB Tujuan</option><option value="fop">Berdasarkan Grup FOP</option></select>
+        <label class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500 mb-2">Pilih target</label>
+        <select id="deleteValueSelect" class="w-full border-2 border-slate-200 rounded-xl px-3 py-3 text-sm font-bold"><option value="">Data kosong</option></select>
+        <div class="mt-5 p-4 bg-rose-50 border border-rose-100 rounded-xl text-xs text-rose-800 leading-relaxed"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Penghapusan bersifat permanen. Sistem akan meminta konfirmasi sebelum mengirim perintah DELETE ke Supabase.</div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-2"><button data-close="deleteModal" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold">Batal</button><button id="confirmDeleteBtn" disabled class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40"><i class="fa-solid fa-trash-can mr-2"></i>Eksekusi Hapus</button></div>
+    </div>
+  </div>
 
-        // Supabase Configuration
-        const SUPABASE_BASE_URL = 'https://svmgwupvjybfmatjfafp.supabase.co/rest/v1/';
-        const supabaseUrl = SUPABASE_BASE_URL + 'fop_grouping';
-        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2bWd3dXB2anliZm1hdGpmYWZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1ODc1NDUsImV4cCI6MjA4ODE2MzU0NX0.kP7Y0dy5l61Xi2S8ji9buq8W1R9ZNLyHyBHhTh3qFbw';
+  <!-- Loading overlay -->
+  <div id="upload-overlay" class="hidden fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-md items-center justify-center p-5">
+    <div class="bg-white/10 border border-white/20 backdrop-blur-xl rounded-3xl p-9 text-center text-white w-full max-w-sm"><div class="w-14 h-14 rounded-full border-4 border-brand-300/30 border-t-brand-300 animate-spin mx-auto mb-5"></div><p id="loadingTitle" class="font-extrabold text-lg">Memproses data...</p><p id="loadingDesc" class="text-sm text-slate-300 mt-2">Menghubungkan ke Supabase</p></div>
+  </div>
 
-        // DOM Elements
-        const uploadOverlay = document.getElementById('upload-overlay');
-        const fileInput = document.getElementById('fileInput');
-        const dateFilter = document.getElementById('dateFilter');
-        const hubButtonsContainer = document.getElementById('hubButtonsContainer');
-        const selectAllHubsBtn = document.getElementById('selectAllHubsBtn');
-        const showDestStagingToggle = document.getElementById('showDestStagingToggle');
-        const emptyState = document.getElementById('empty-state');
-        const dataTable = document.getElementById('dataTable');
-        const tableHead = document.getElementById('tableHead');
-        const tableBody = document.getElementById('tableBody');
-        const statsContainer = document.getElementById('stats-container');
+  <!-- Toast -->
+  <div id="toast" class="fixed z-[120] bottom-5 right-4 sm:right-7 max-w-[calc(100vw-2rem)] bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200 px-4 py-3 flex items-center gap-3 translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div id="toastIconWrap" class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0"><i id="toastIcon" class="fa-solid fa-check"></i></div><div><p id="toastTitle" class="text-sm font-extrabold">Berhasil</p><p id="toastMessage" class="text-xs text-slate-500 mt-0.5">Tindakan berhasil.</p></div>
+  </div>
 
-        // Modal Elements
-        const uploadResultModal = document.getElementById('uploadResultModal');
-        const uploadResultContent = document.getElementById('uploadResultContent');
-        const uploadResultCount = document.getElementById('uploadResultCount');
+  <script>
+    'use strict';
 
-        // --- Utility: Animated Count Up ---
-        function animateValue(obj, start, end, duration) {
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                // Ease out cubic
-                const easeOut = 1 - Math.pow(1 - progress, 3);
-                const current = Math.floor(easeOut * (end - start) + start);
-                obj.innerHTML = current.toLocaleString('id-ID');
-                if (progress < 1) window.requestAnimationFrame(step);
-                else obj.innerHTML = end.toLocaleString('id-ID');
-            };
-            window.requestAnimationFrame(step);
+    // ============================================================
+    // KONFIGURASI SUPABASE
+    // Catatan: anon key boleh berada di frontend hanya jika RLS
+    // Supabase dikonfigurasi dengan kebijakan yang benar.
+    // ============================================================
+    const SUPABASE_BASE_URL = 'https://svmgwupvjybfmatjfafp.supabase.co/rest/v1/';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LEhGjli329d0ffjAY12RLQ_xKmNzUtu';
+    const AWB_ENDPOINT = SUPABASE_BASE_URL + 'awb_data';
+    const FOP_ENDPOINT = SUPABASE_BASE_URL + 'fop_grouping';
+    const DEFAULT_FOP_CONFIG = [];
+
+    // State aplikasi
+    let globalRawData = [];
+    let availableDates = new Set();
+    let availableHubs = new Set();
+    let fopGroupConfig = loadLocalFopConfig();
+    let editingFopIndex = -1;
+    let fpDateFilterInstance = null;
+    let isAllSelected = true;
+    let toastTimer = null;
+
+    // Elemen DOM
+    const $ = (id) => document.getElementById(id);
+    const uploadOverlay = $('upload-overlay');
+    const fileInput = $('fileInput');
+    const dateFilter = $('dateFilter');
+    const hubButtonsContainer = $('hubButtonsContainer');
+    const selectAllHubsBtn = $('selectAllHubsBtn');
+    const showDestStagingToggle = $('showDestStagingToggle');
+    const emptyState = $('empty-state');
+    const dataTable = $('dataTable');
+    const tableHead = $('tableHead');
+    const tableBody = $('tableBody');
+    const statsContainer = $('stats-container');
+
+    function loadLocalFopConfig() {
+      try {
+        const value = JSON.parse(localStorage.getItem('awbFopGroupConfig') || 'null');
+        return Array.isArray(value) ? value : DEFAULT_FOP_CONFIG;
+      } catch { return DEFAULT_FOP_CONFIG; }
+    }
+
+    function supabaseHeaders(extra = {}) {
+      // Publishable key bukan JWT: kirim melalui header apikey saja, jangan sebagai Bearer.
+      return { apikey: SUPABASE_PUBLISHABLE_KEY, ...extra };
+    }
+
+    function showLoading(title, desc) {
+      $('loadingTitle').textContent = title;
+      $('loadingDesc').textContent = desc;
+      uploadOverlay.classList.remove('hidden');
+      uploadOverlay.classList.add('flex');
+    }
+    function hideLoading() {
+      uploadOverlay.classList.add('hidden');
+      uploadOverlay.classList.remove('flex');
+    }
+
+    function showToast(title, message, type = 'success') {
+      const toast = $('toast');
+      $('toastTitle').textContent = title;
+      $('toastMessage').textContent = message;
+      const icon = $('toastIcon');
+      const wrap = $('toastIconWrap');
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        wrap.className = 'w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+      } else if (type === 'warning') {
+        icon.className = 'fa-solid fa-circle-exclamation';
+        wrap.className = 'w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0';
+      } else {
+        icon.className = 'fa-solid fa-check';
+        wrap.className = 'w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0';
+      }
+      toast.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('toast-show'), 4000);
+    }
+
+    function setDbStatus(state, message) {
+      const panel = $('dbStatus');
+      const icon = $('dbStatusIcon');
+      const title = $('dbStatusTitle');
+      const detail = $('dbStatusMessage');
+      const styles = {
+        loading: { panel: 'rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3', icon: 'w-8 h-8 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0', title: 'text-sm font-extrabold text-sky-900', detail: 'text-xs text-sky-800 mt-0.5 break-words', symbol: '<i class="fa-solid fa-circle-notch fa-spin"></i>', heading: 'Menghubungkan ke Supabase...' },
+        success: { panel: 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3', icon: 'w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0', title: 'text-sm font-extrabold text-emerald-900', detail: 'text-xs text-emerald-800 mt-0.5 break-words', symbol: '<i class="fa-solid fa-check"></i>', heading: 'Supabase terhubung' },
+        empty: { panel: 'rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3', icon: 'w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0', title: 'text-sm font-extrabold text-amber-900', detail: 'text-xs text-amber-800 mt-0.5 break-words', symbol: '<i class="fa-solid fa-database"></i>', heading: 'Koneksi berhasil, data tidak ditemukan' },
+        error: { panel: 'rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3', icon: 'w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0', title: 'text-sm font-extrabold text-rose-900', detail: 'text-xs text-rose-800 mt-0.5 break-words', symbol: '<i class="fa-solid fa-triangle-exclamation"></i>', heading: 'Gagal terhubung ke data Supabase' }
+      };
+      const style = styles[state] || styles.loading;
+      panel.className = style.panel;
+      icon.className = style.icon;
+      icon.innerHTML = style.symbol;
+      title.className = style.title;
+      title.textContent = style.heading;
+      detail.className = style.detail;
+      detail.textContent = message || '';
+    }
+
+    function animateValue(element, value, duration = 750) {
+      const end = Number(value) || 0;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.round(end * eased).toLocaleString('id-ID');
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function normalizeCode(value) {
+      return String(value ?? '').trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    function getDatePart(value) {
+      const text = String(value ?? '').trim();
+      if (!text) return '';
+      // Mendukung "YYYY-MM-DD HH:mm:ss" maupun ISO "YYYY-MM-DDTHH:mm:ss+00:00".
+      const match = text.match(/^(\d{4}-\d{2}-\d{2})/);
+      return match ? match[1] : text.split(/[ T]/)[0];
+    }
+
+    function getDestinationHub(row) {
+      // destination_hub adalah kolom utama dari CSV. destination_uz hanya fallback.
+      const raw = row.destination_hub || row.destination_uz || row.destination_uz_hub || '';
+      const code = normalizeCode(raw);
+      return code.length > 3 && code.includes('-') ? code.substring(0, 3) : code;
+    }
+
+    function getLatestLocation(row) {
+      return normalizeCode(row.latest_opcode_location || '');
+    }
+
+    function getRawFop(row) {
+      return String(row.fop_code_internal ?? row.latest_op_code ?? '').trim() || '(Blank)';
+    }
+
+    function mapFopCategory(rawFop) {
+      const normalized = normalizeCode(rawFop);
+      for (const group of fopGroupConfig) {
+        if (!group || !Array.isArray(group.items)) continue;
+        if (group.items.some(item => normalizeCode(item) === normalized)) return String(group.category || rawFop).trim();
+      }
+      return rawFop;
+    }
+
+    // LOGIKA UTAMA BARU:
+    // Hanya AWB yang masuk grup FOP "Mid Mile" yang dipecah menjadi Region/Other.
+    // Lokasi kosong dimasukkan ke kelompok data quality tersendiri agar tidak
+    // dianggap sudah pasti berada di Other HUB.
+    function classifyAwb(row) {
+      const rawFop = getRawFop(row);
+      const mappedCategory = mapFopCategory(rawFop);
+      if (normalizeCode(mappedCategory) !== 'MIDMILE' && normalizeCode(mappedCategory) !== 'MID-MILE') {
+        return { category: mappedCategory, rawFop, locationStatus: 'not-mid-mile' };
+      }
+      const destinationHub = getDestinationHub(row);
+      const latestLocation = getLatestLocation(row);
+      if (!latestLocation) {
+        return { category: 'Mid Mile Belum Terbaca', rawFop, locationStatus: 'unknown' };
+      }
+      if (destinationHub && latestLocation === destinationHub) {
+        return { category: 'Mid Mile Region', rawFop, locationStatus: 'region' };
+      }
+      return { category: 'Mid Mile Other', rawFop, locationStatus: 'other' };
+    }
+
+    function setButtonsEnabled(enabled) {
+      dateFilter.disabled = !enabled;
+      showDestStagingToggle.disabled = !enabled;
+      $('exportBtn').disabled = !enabled;
+      $('copyAwbBtn').disabled = !enabled;
+      $('copyReportBtn').disabled = !enabled;
+      selectAllHubsBtn.disabled = !enabled;
+    }
+
+    async function loadFopConfigFromSupabase() {
+      try {
+        const response = await fetch(`${FOP_ENDPOINT}?id=eq.1&select=id,config`, { headers: supabaseHeaders() });
+        if (!response.ok) throw new Error(`Gagal membaca konfigurasi FOP (${response.status})`);
+        const data = await response.json();
+        if (Array.isArray(data) && data[0] && Array.isArray(data[0].config)) {
+          fopGroupConfig = data[0].config;
+          localStorage.setItem('awbFopGroupConfig', JSON.stringify(fopGroupConfig));
         }
+      } catch (error) {
+        console.warn(error);
+        showToast('Konfigurasi lokal digunakan', 'Konfigurasi FOP dari Supabase tidak dapat dibaca.', 'warning');
+      }
+    }
 
-        // --- UI Feedback Functions ---
-        function showLoading(title, desc) {
-            document.getElementById('loadingTitle').textContent = title;
-            document.getElementById('loadingDesc').textContent = desc;
-            uploadOverlay.classList.replace('hidden', 'flex');
-        }
-        function hideLoading() {
-            uploadOverlay.classList.replace('flex', 'hidden');
-        }
+    async function saveFopConfigToSupabase() {
+      const response = await fetch(`${FOP_ENDPOINT}?on_conflict=id`, {
+        method: 'POST',
+        headers: supabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({ id: 1, config: fopGroupConfig })
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`Gagal menyimpan Grup FOP: ${detail || response.status}`);
+      }
+      localStorage.setItem('awbFopGroupConfig', JSON.stringify(fopGroupConfig));
+    }
 
-        function showUploadResult(count) {
-            uploadResultCount.textContent = "0";
-            uploadResultModal.classList.remove('hidden');
-            setTimeout(() => {
-                uploadResultContent.classList.remove('scale-50', 'opacity-0');
-                uploadResultContent.classList.add('scale-100', 'opacity-100');
-                animateValue(uploadResultCount, 0, count, 1500);
-            }, 50);
+    async function loadAwbDataFromSupabase(showOverlay = true) {
+      if (showOverlay) showLoading('Memuat Matriks Data', 'Mengambil data AWB dari Supabase...');
+      setDbStatus('loading', 'Memeriksa akses baca ke tabel public.awb_data...');
+      try {
+        const allRows = [];
+        const pageSize = 1000;
+        let offset = 0;
+        while (true) {
+          const url = `${AWB_ENDPOINT}?select=*&order=awb_no.asc&limit=${pageSize}&offset=${offset}`;
+          const response = await fetch(url, { headers: supabaseHeaders() });
+          if (!response.ok) {
+            const detail = await response.text();
+            throw new Error(`Gagal mengambil data AWB (${response.status}): ${detail}`);
+          }
+          const page = await response.json();
+          allRows.push(...page);
+          if (page.length < pageSize) break;
+          offset += pageSize;
         }
-        
-        function hideUploadResult() {
-            uploadResultContent.classList.remove('scale-100', 'opacity-100');
-            uploadResultContent.classList.add('scale-50', 'opacity-0');
-            setTimeout(() => uploadResultModal.classList.add('hidden'), 500);
+        globalRawData = allRows;
+        processInitialData();
+        renderTable();
+        setButtonsEnabled(allRows.length > 0);
+        if (allRows.length) {
+          setDbStatus('success', `${allRows.length.toLocaleString('id-ID')} record berhasil dibaca dari public.awb_data. Project: svmgwupvjybfmatjfafp.`);
+          showToast('Sistem Siap', `${allRows.length.toLocaleString('id-ID')} record berhasil dimuat.`);
+        } else {
+          setDbStatus('empty', 'Request berhasil (HTTP 200), tetapi tidak ada baris yang terlihat. Periksa apakah tabel public.awb_data berisi data dan apakah RLS mengizinkan SELECT untuk role anon.');
+          showToast('Database Kosong', 'Belum ada data AWB yang dapat dibaca.', 'warning');
         }
-        
-        document.getElementById('closeUploadResultBtn').addEventListener('click', hideUploadResult);
-        document.getElementById('uploadResultBackdrop').addEventListener('click', hideUploadResult);
+      } catch (error) {
+        console.error(error);
+        setDbStatus('error', `${error.message || 'Kesalahan tidak diketahui'}. Periksa key/project URL dan kebijakan RLS SELECT pada public.awb_data.`);
+        showToast('Gagal Memuat Data', error.message || 'Periksa koneksi dan konfigurasi Supabase.', 'error');
+        throw error;
+      } finally {
+        if (showOverlay) hideLoading();
+      }
+    }
 
-        function showToast(title, message, type = 'success') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastTitle').textContent = title;
-            document.getElementById('toastMessage').textContent = message;
-            const icon = document.getElementById('toastIcon');
-            const wrapper = document.getElementById('toastIconWrapper');
-            
-            if (type === 'error') {
-                icon.className = 'fa-solid fa-triangle-exclamation text-lg';
-                wrapper.className = 'w-10 h-10 rounded-full flex items-center justify-center bg-rose-100 text-rose-500';
-            } else {
-                icon.className = 'fa-solid fa-check text-lg';
-                wrapper.className = 'w-10 h-10 rounded-full flex items-center justify-center bg-brand-100 text-brand-500';
-            }
-            
-            toast.classList.remove('translate-y-32', 'opacity-0');
-            setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 4000);
-        }
+    function processInitialData() {
+      availableDates.clear();
+      availableHubs.clear();
+      globalRawData.forEach(row => {
+        const date = getDatePart(row.expect_delivery_tm || row.expect_delivery_time);
+        const hub = getDestinationHub(row);
+        if (date) availableDates.add(date);
+        if (hub) availableHubs.add(hub);
+      });
 
-        // --- Core Data Fetching ---
-        async function loadFopConfigFromSupabase() {
-            try {
-                const response = await fetch(`${supabaseUrl}?id=eq.1`, {
-                    headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` }
-                });
-                const data = await response.json();
-                if (data && data.length > 0 && data[0].config) {
-                    fopGroupConfig = data[0].config;
-                    localStorage.setItem('awbFopGroupConfig', JSON.stringify(fopGroupConfig)); 
-                }
-            } catch (error) { console.error("Config load failed.", error); }
-        }
-        
-        async function loadAwbDataFromSupabase() {
-            try {
-                showLoading("Menarik Matriks Data", "Sinkronisasi dari Cloud Supabase...");
-                let allFetchedData = []; let offset = 0; const limit = 1000; let hasMore = true;
+      const sortedDates = [...availableDates].sort();
+      if (fpDateFilterInstance) fpDateFilterInstance.destroy();
+      fpDateFilterInstance = flatpickr('#dateFilter', {
+        mode: 'range',
+        dateFormat: 'Y-m-d',
+        minDate: sortedDates[0] || null,
+        maxDate: sortedDates[sortedDates.length - 1] || null,
+        onChange: renderTable
+      });
 
-                while (hasMore) {
-                    const res = await fetch(`${SUPABASE_BASE_URL}awb_data?select=*&limit=${limit}&offset=${offset}`, {
-                        headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` }
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data.length > 0) { allFetchedData = allFetchedData.concat(data); offset += limit; }
-                        if (data.length < limit) hasMore = false;
-                    } else hasMore = false;
-                }
-
-                if (allFetchedData.length > 0) {
-                    globalRawData = allFetchedData; processInitialData(); renderTable();
-                    dateFilter.disabled = false; showDestStagingToggle.disabled = false;
-                    document.getElementById('exportBtn').disabled = false; document.getElementById('copyAwbBtn').disabled = false;
-                    if(document.getElementById('copyReportBtn')) document.getElementById('copyReportBtn').disabled = false;
-                    showToast("Sistem Siap", `Berhasil memuat ${allFetchedData.length} entri data.`);
-                } else {
-                    globalRawData = []; renderTable();
-                }
-            } catch (error) { showToast('Koneksi Gagal', 'Periksa jaringan internet Anda', 'error'); } 
-            finally { hideLoading(); }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadFopConfigFromSupabase().then(() => loadAwbDataFromSupabase());
+      hubButtonsContainer.innerHTML = '';
+      const hubs = [...availableHubs].sort();
+      hubs.forEach((hub, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.hub = hub;
+        button.className = 'chip active rounded-xl px-4 py-2 text-xs font-extrabold animate-slide-up';
+        button.style.animationDelay = `${Math.min(index * 20, 300)}ms`;
+        button.textContent = hub;
+        button.addEventListener('click', () => {
+          button.classList.toggle('active');
+          updateHubSelectAllLabel();
+          renderTable();
         });
+        hubButtonsContainer.appendChild(button);
+      });
+      isAllSelected = hubs.length > 0;
+      selectAllHubsBtn.textContent = 'Deselect Semua';
+      selectAllHubsBtn.disabled = hubs.length === 0;
+    }
 
-        // --- Render Logic ---
-        function processInitialData() {
-            availableDates.clear(); availableHubs.clear();
-            globalRawData.forEach(row => {
-                let d = (row['expect_delivery_tm'] || '').split(' ')[0].trim();
-                if(d) availableDates.add(d);
-                let hub = (row['destination_uz'] || '').substring(0, 3).toUpperCase();
-                if(hub) availableHubs.add(hub);
-            });
+    function updateHubSelectAllLabel() {
+      const buttons = [...hubButtonsContainer.querySelectorAll('button[data-hub]')];
+      const activeCount = buttons.filter(button => button.classList.contains('active')).length;
+      isAllSelected = buttons.length > 0 && activeCount === buttons.length;
+      selectAllHubsBtn.textContent = isAllSelected ? 'Deselect Semua' : 'Pilih Semua';
+    }
 
-            let sortedDates = Array.from(availableDates).sort();
-            if (fpDateFilterInstance) fpDateFilterInstance.destroy();
-            
-            fpDateFilterInstance = flatpickr("#dateFilter", {
-                mode: "range", dateFormat: "Y-m-d",
-                minDate: sortedDates.length > 0 ? sortedDates[0] : null,
-                maxDate: sortedDates.length > 0 ? sortedDates[sortedDates.length - 1] : null,
-                onChange: () => renderTable()
-            });
+    function getSelectedHubs() {
+      return [...hubButtonsContainer.querySelectorAll('button[data-hub].active')].map(button => button.dataset.hub);
+    }
 
-            hubButtonsContainer.innerHTML = '';
-            let sortedHubs = Array.from(availableHubs).sort();
-            
-            if (sortedHubs.length === 0) {
-                hubButtonsContainer.innerHTML = '<div class="text-sm text-slate-400 font-medium py-2">Data kosong</div>';
-                selectAllHubsBtn.disabled = true;
-            } else {
-                selectAllHubsBtn.disabled = false; isAllSelected = true; selectAllHubsBtn.textContent = "Deselect Semua";
-                sortedHubs.forEach((hub, idx) => {
-                    let btn = document.createElement('button');
-                    // Dynamic styling for Hub Chips
-                    btn.className = `px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active-hub animate-slide-up bg-slate-800 text-white border-transparent hover:bg-brand-600 hover:shadow-brand-500/30 transform hover:-translate-y-0.5`;
-                    btn.style.animationDelay = `${idx * 0.05}s`;
-                    btn.dataset.hub = hub; btn.textContent = hub;
-                    
-                    btn.onclick = function() {
-                        this.classList.toggle('active-hub');
-                        if (this.classList.contains('active-hub')) {
-                            this.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active-hub bg-slate-800 text-white border-transparent hover:bg-brand-600 hover:shadow-brand-500/30 transform hover:-translate-y-0.5";
-                        } else {
-                            this.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm bg-white/60 text-slate-500 border border-slate-200 hover:border-slate-400 hover:bg-white";
-                        }
-                        const activeBtns = hubButtonsContainer.querySelectorAll('.active-hub');
-                        isAllSelected = sortedHubs.length === activeBtns.length;
-                        selectAllHubsBtn.textContent = isAllSelected ? "Deselect Semua" : "Pilih Semua";
-                        renderTable();
-                    };
-                    hubButtonsContainer.appendChild(btn);
-                });
-            }
-        }
+    function getFilteredRows() {
+      const selectedDates = fpDateFilterInstance ? fpDateFilterInstance.selectedDates : [];
+      const startDate = selectedDates[0] ? flatpickr.formatDate(selectedDates[0], 'Y-m-d') : '';
+      const endDate = selectedDates[1] ? flatpickr.formatDate(selectedDates[1], 'Y-m-d') : startDate;
+      const selectedHubs = getSelectedHubs();
+      const hubFilterActive = selectedHubs.length !== availableHubs.size;
+      const hubSet = new Set(selectedHubs);
+      const seenAwb = new Set();
+      const filtered = [];
 
-        function renderTable() {
-            const dates = fpDateFilterInstance ? fpDateFilterInstance.selectedDates : [];
-            const fStart = dates.length > 0 ? flatpickr.formatDate(dates[0], "Y-m-d") : null;
-            const fEnd = dates.length > 1 ? flatpickr.formatDate(dates[1], "Y-m-d") : fStart;
-            const checkedHubs = Array.from(hubButtonsContainer.querySelectorAll('.active-hub')).map(b => b.dataset.hub);
-            const showStaging = showDestStagingToggle.checked;
-            
-            let filteredRows = 0; let totalAwb = new Set();
-            let groupedData = {}; let headerStruct = {}; let catTotals = {}; 
-            window.awbForClipboard = {}; window.currentGroupedData = {};
+      for (const row of globalRawData) {
+        const date = getDatePart(row.expect_delivery_tm || row.expect_delivery_time);
+        const hub = getDestinationHub(row);
+        if (startDate && date && (date < startDate || date > endDate)) continue;
+        if (startDate && !date) continue;
+        if (hubFilterActive && !hubSet.has(hub)) continue;
+        const awb = String(row.awb_no || row.awb || '').trim();
+        if (!awb || seenAwb.has(awb)) continue;
+        seenAwb.add(awb);
+        filtered.push(row);
+      }
+      return filtered;
+    }
 
-            globalRawData.forEach(row => {
-                let rawDate = (row['expect_delivery_tm'] || '').split(' ')[0].trim();
-                let destUz = (row['destination_uz'] || '').substring(0, 3).toUpperCase();
-                
-                if (fStart && fEnd && (rawDate < fStart || rawDate > fEnd)) return;
-                if (!checkedHubs.includes(destUz) && destUz !== '') return;
+    function getCategoryPriority(category) {
+      const name = normalizeCode(category);
+      const priorities = ['MIDMILE REGION', 'TRANSPORT', 'MIDMILE OTHER', 'MIDMILE BELUM TERBACA', 'LAST MILE', 'HD'];
+      const index = priorities.indexOf(name);
+      return index === -1 ? 100 : index;
+    }
 
-                let destStaging = row['destination_staging'] || '(Blank)';
-                let rawFop = row['fop_code_internal'] || '(Blank)';
-                let awbNo = row['awb_no'];
+    function renderStats(filteredRows, categoryTotals) {
+      const total = filteredRows.length;
+      const entries = Object.entries(categoryTotals).sort((a, b) => {
+        const pa = getCategoryPriority(a[0]);
+        const pb = getCategoryPriority(b[0]);
+        if (pa !== pb) return pa - pb;
+        return b[1] - a[1];
+      });
+      const colors = {
+        'mid mile region': { icon: 'fa-map-pin', tone: 'emerald', label: 'Sudah masuk area HUB' },
+        'mid mile other': { icon: 'fa-route', tone: 'amber', label: 'Masih di Other HUB' },
+        'mid mile belum terbaca': { icon: 'fa-location-crosshairs', tone: 'slate', label: 'Lokasi belum tersedia' },
+        'transport': { icon: 'fa-truck-fast', tone: 'blue', label: 'Kategori FOP' },
+        'last mile': { icon: 'fa-motorcycle', tone: 'violet', label: 'Kategori FOP' },
+        'hd': { icon: 'fa-box-open', tone: 'rose', label: 'Kategori FOP' }
+      };
 
-                if (!destUz && destStaging === '(Blank)' && !awbNo) return; 
-                filteredRows++; if (awbNo) totalAwb.add(awbNo);
+      let html = `
+        <article class="metric-card stats-total-card rounded-2xl bg-gradient-to-br from-slate-950 via-slate-800 to-slate-900 text-white p-5 sm:p-6 shadow-xl relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-10 text-white/5 text-8xl"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <div class="relative z-10"><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-brand-300">Total AWB Terfilter</p><p class="text-3xl sm:text-4xl font-black mt-2 tracking-tight" data-count="${total}">0</p><p class="text-xs text-slate-300 mt-2">Paket dengan EDD pada periode dan HUB terpilih</p></div>
+        </article>`;
 
-                let category = rawFop;
-                let norm = rawFop.trim().toLowerCase();
-                for (let group of fopGroupConfig) {
-                    if (group.items.find(v => v.trim().toLowerCase() === norm)) { category = group.category; break; }
-                }
-
-                let catLower = category.toLowerCase();
-                let isExpandable = (catLower === 'mid mile' || catLower === 'transport');
-                let subCol = isExpandable ? rawFop : null;
-
-                // Build Clipboard Mapping
-                if (awbNo && isExpandable) {
-                    let cName = catLower === 'mid mile' ? 'Mid Mile' : 'Transport';
-                    if (!window.awbForClipboard[destUz]) window.awbForClipboard[destUz] = {};
-                    if (!window.awbForClipboard[destUz][cName]) window.awbForClipboard[destUz][cName] = new Set();
-                    window.awbForClipboard[destUz][cName].add(`${awbNo} ${rawFop}`);
-                }
-
-                if (!headerStruct[category]) headerStruct[category] = new Set();
-                headerStruct[category].add(subCol);
-
-                if (!groupedData[destUz]) groupedData[destUz] = {};
-                let sKey = showStaging ? destStaging : 'ALL';
-                if (!groupedData[destUz][sKey]) groupedData[destUz][sKey] = { data: {} };
-
-                let fKey = category + (subCol ? '|||' + subCol : '');
-                if (!groupedData[destUz][sKey].data[fKey]) groupedData[destUz][sKey].data[fKey] = new Set();
-                
-                if (awbNo) {
-                    let isNew = !groupedData[destUz][sKey].data[fKey].has(awbNo);
-                    groupedData[destUz][sKey].data[fKey].add(awbNo);
-                    if (isNew) catTotals[category] = (catTotals[category] || 0) + 1;
-                }
-            });
-
-            window.currentGroupedData = groupedData;
-            window.currentFilteredAwbs = Array.from(totalAwb); // Menyimpan kumpulan AWB murni berdasarkan filter
-
-            let cats = Object.keys(headerStruct).sort((a, b) => {
-                let al = a.toLowerCase(); let bl = b.toLowerCase();
-                if (al === 'mid mile') return -1; if (bl === 'mid mile') return 1;
-                if (al === 'transport') return -1; if (bl === 'transport') return 1;
-                return (catTotals[b] || 0) - (catTotals[a] || 0);
-            });
-
-            // --- RENDER DYNAMIC KPI STATS ---
-            let statsHtml = `
-                <div class="col-span-full flex flex-col md:flex-row items-center justify-between p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-2xl relative overflow-hidden group">
-                    <div class="absolute inset-0 bg-brand-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                    <div class="flex items-center gap-5 relative z-10">
-                        <div class="w-14 h-14 bg-white/10 rounded-2xl text-white backdrop-blur-md flex items-center justify-center border border-white/20"><i class="fa-solid fa-cubes-stacked text-2xl animate-float"></i></div>
-                        <div>
-                            <p class="text-xs text-brand-300 font-extrabold uppercase tracking-[0.2em] mb-1">Total Keseluruhan AWB</p>
-                            <p class="text-4xl font-black tracking-tighter counter-val" data-val="${totalAwb.size}">0</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            const catIcons = {
-                'mid mile': '<i class="fa-solid fa-warehouse text-indigo-500 group-hover:text-indigo-600 transition-colors"></i>',
-                'transport': '<i class="fa-solid fa-truck-fast text-blue-500 group-hover:text-blue-600 transition-colors"></i>',
-                'last mile': '<i class="fa-solid fa-motorcycle text-emerald-500 group-hover:text-emerald-600 transition-colors"></i>',
-                'hd': '<i class="fa-solid fa-box-open text-rose-500 group-hover:text-rose-600 transition-colors"></i>'
-            };
-
-            cats.forEach((cat, idx) => {
-                let count = catTotals[cat] || 0;
-                let animClass = `delay-${(idx % 4) + 1}`;
-                let catLower = cat.toLowerCase();
-                
-                let iconHtml = catIcons[catLower] || '<i class="fa-solid fa-layer-group text-brand-500 group-hover:text-brand-600 transition-colors"></i>';
-
-                statsHtml += `
-                    <div class="flex flex-col justify-center p-5 rounded-2xl glass-panel hover:bg-white hover:border-brand-300 hover:shadow-xl hover:shadow-brand-500/10 transition-all group opacity-0 animate-slide-up ${animClass} transform hover:-translate-y-1 relative overflow-hidden cursor-default">
-                        <div class="absolute -right-3 -bottom-3 text-7xl opacity-5 group-hover:opacity-10 group-hover:scale-110 transition-all duration-500 pointer-events-none">
-                            ${iconHtml}
-                        </div>
-                        <div class="text-xl mb-2 relative z-10">${iconHtml}</div>
-                        <p class="text-[10px] text-slate-500 font-extrabold uppercase tracking-widest mb-1 truncate group-hover:text-brand-600 transition-colors relative z-10" title="${cat}">${cat}</p>
-                        <p class="text-2xl font-black text-slate-800 tracking-tight counter-val relative z-10" data-val="${count}">0</p>
-                    </div>
-                `;
-            });
-            statsContainer.innerHTML = statsHtml;
-
-            // Trigger animasi hitung mundur/maju untuk setiap kartu KPI
-            document.querySelectorAll('.counter-val').forEach(el => {
-                const targetVal = parseInt(el.getAttribute('data-val')) || 0;
-                animateValue(el, 0, targetVal, 1200); // 1.2 detik durasi animasi
-            });
-
-            window.currentExportHeaders = ['HUB']; 
-            if(showStaging) window.currentExportHeaders.push('Dest Staging');
-            
-            // --- RENDER TABLE HEADER ---
-            let theadHtml = `<tr>
-                <th rowspan="2" class="sticky-corner px-6 py-5 text-left text-[11px] font-extrabold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 border-r border-r-slate-200/50 shadow-[inset_-1px_0_0_0_rgba(226,232,240,0.5)]">HUB</th>
-                ${showStaging ? '<th rowspan="2" class="sticky-header px-6 py-5 text-left text-[11px] font-extrabold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 border-r border-r-slate-200/50 whitespace-nowrap">Dest Staging</th>' : ''}`;
-            
-            let row2Html = `<tr>`; let hasRow2 = false;
-
-            cats.forEach(cat => {
-                let subs = Array.from(headerStruct[cat]).sort();
-                let isExp = subs.length > 0 && subs[0] !== null;
-
-                if (isExp) {
-                    hasRow2 = true;
-                    theadHtml += `<th colspan="${subs.length}" class="sticky-header px-5 py-4 text-center text-[10px] font-extrabold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 border-r border-r-slate-200/50 bg-slate-100/50">${cat}</th>`;
-                    subs.forEach(sub => {
-                        row2Html += `<th class="sticky-header top-[53px] px-5 py-4 text-right text-[10px] font-extrabold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 border-r border-r-slate-200/50 whitespace-nowrap">${sub}</th>`;
-                        window.currentExportHeaders.push(`${cat} - ${sub}`);
-                    });
-                } else {
-                    theadHtml += `<th rowspan="2" class="sticky-header px-5 py-5 text-right text-[11px] font-extrabold text-slate-500 uppercase tracking-widest border-b border-slate-200/50 border-r border-r-slate-200/50 whitespace-nowrap">${cat}</th>`;
-                    window.currentExportHeaders.push(cat);
-                }
-            });
-
-            theadHtml += `<th rowspan="2" class="sticky-header px-6 py-5 text-right text-[11px] font-black text-brand-700 uppercase tracking-widest border-b border-brand-200/50 bg-brand-50/50">Total</th></tr>`;
-            window.currentExportHeaders.push('Total');
-            if (hasRow2) theadHtml += row2Html + `</tr>`;
-            tableHead.innerHTML = theadHtml;
-
-            // --- RENDER TABLE BODY ---
-            let tbodyHtml = ''; let hubs = Object.keys(groupedData).sort(); 
-            if (hubs.length === 0) {
-                emptyState.classList.remove('hidden'); dataTable.classList.add('hidden'); return;
-            }
-            emptyState.classList.add('hidden'); dataTable.classList.remove('hidden');
-
-            window.currentExportData = []; let colTotals = {}; let grandTotal = 0;
-
-            hubs.forEach(hub => {
-                let stgKeys = Object.keys(groupedData[hub]).sort();
-                stgKeys.forEach((stg, idx) => {
-                    let item = groupedData[hub][stg]; let rTotal = 0;
-                    let expRow = [hub]; if(showStaging) expRow.push(stg === 'ALL' ? '-' : stg);
-                    
-                    tbodyHtml += `<tr>`;
-                    if (idx === 0) {
-                        tbodyHtml += `<td rowspan="${showStaging ? stgKeys.length : 1}" class="sticky-col px-6 py-4 text-sm font-extrabold text-slate-800 border-b border-slate-200/50 border-r border-r-slate-200/50 shadow-[inset_-1px_0_0_0_rgba(226,232,240,0.5)] align-top whitespace-nowrap">${hub || '-'}</td>`;
-                    }
-                    if (showStaging) tbodyHtml += `<td class="px-6 py-4 text-sm font-bold text-slate-600 border-b border-slate-200/50 border-r border-r-slate-200/50 whitespace-nowrap">${stg}</td>`;
-                    
-                    let cells = [];
-                    cats.forEach(cat => {
-                        let subs = Array.from(headerStruct[cat]).sort();
-                        let isExp = subs.length > 0 && subs[0] !== null;
-                        
-                        let format = (cnt) => cnt > 0 ? cnt.toLocaleString('id-ID') : '<span class="text-slate-300 font-medium">-</span>';
-                        let getCellClass = (cnt) => cnt > 0 ? "px-5 py-4 text-right text-sm font-bold text-slate-700 border-b border-slate-200/50 border-r border-r-slate-100/50 tabular-nums cursor-pointer copy-cell relative" : "px-5 py-4 text-right text-sm font-medium text-slate-700 border-b border-slate-200/50 border-r border-r-slate-100/50 tabular-nums";
-                        let getCopyIcon = (cnt) => cnt > 0 ? `<i class="fa-solid fa-copy absolute left-3 top-1/2 -translate-y-1/2 copy-icon-reveal"></i>` : '';
-
-                        if (isExp) {
-                            subs.forEach(sub => {
-                                let key = cat + '|||' + sub;
-                                let cnt = item.data[key] ? item.data[key].size : 0;
-                                rTotal += cnt; colTotals[key] = (colTotals[key] || 0) + cnt;
-                                let attrs = cnt > 0 ? `data-hub="${hub}" data-stg="${stg}" data-fkey="${key}" title="Klik untuk menyalin ${cnt} AWB spesifik ini"` : "";
-                                cells.push(`<td class="${getCellClass(cnt)}" ${attrs}>${getCopyIcon(cnt)} <span class="relative z-10">${format(cnt)}</span></td>`);
-                                expRow.push(cnt);
-                            });
-                        } else {
-                            let cnt = item.data[cat] ? item.data[cat].size : 0;
-                            rTotal += cnt; colTotals[cat] = (colTotals[cat] || 0) + cnt;
-                            let attrs = cnt > 0 ? `data-hub="${hub}" data-stg="${stg}" data-fkey="${cat}" title="Klik untuk menyalin ${cnt} AWB spesifik ini"` : "";
-                            cells.push(`<td class="${getCellClass(cnt)}" ${attrs}>${getCopyIcon(cnt)} <span class="relative z-10">${format(cnt)}</span></td>`);
-                            expRow.push(cnt);
-                        }
-                    });
-
-                    tbodyHtml += cells.join('') + `<td class="px-6 py-4 text-right text-sm font-black text-brand-700 border-b border-brand-100/50 bg-brand-50/30 tabular-nums">${rTotal.toLocaleString('id-ID')}</td></tr>`;
-                    grandTotal += rTotal; expRow.push(rTotal);
-                    window.currentExportData.push(expRow);
-                });
-            });
-
-            // Grand Total Row
-            let colSpan = showStaging ? 2 : 1;
-            tbodyHtml += `<tr class="bg-slate-900 text-white sticky bottom-0 z-20 shadow-[0_-10px_20px_rgba(0,0,0,0.1)]">`;
-            tbodyHtml += `<td colspan="${colSpan}" class="sticky-col bg-slate-900 px-6 py-5 text-right text-[11px] font-black uppercase tracking-[0.2em] border-r border-slate-700 shadow-[inset_-1px_0_0_0_#334155]">Total Global</td>`;
-            
-            let expTotal = ['Total Global']; if (showStaging) expTotal.push('');
-
-            cats.forEach(cat => {
-                let subs = Array.from(headerStruct[cat]).sort();
-                let isExp = subs.length > 0 && subs[0] !== null;
-
-                if (isExp) {
-                    subs.forEach(sub => {
-                        let tot = colTotals[cat + '|||' + sub] || 0;
-                        tbodyHtml += `<td class="px-5 py-5 text-right text-sm font-bold border-r border-slate-800 tabular-nums">${tot.toLocaleString('id-ID')}</td>`;
-                        expTotal.push(tot);
-                    });
-                } else {
-                    let tot = colTotals[cat] || 0;
-                    tbodyHtml += `<td class="px-5 py-5 text-right text-sm font-bold border-r border-slate-800 tabular-nums">${tot.toLocaleString('id-ID')}</td>`;
-                    expTotal.push(tot);
-                }
-            });
-
-            tbodyHtml += `<td class="px-6 py-5 text-right text-base text-brand-300 bg-slate-950 font-black tabular-nums">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
-            expTotal.push(grandTotal); window.currentExportData.push(expTotal);
-            tableBody.innerHTML = tbodyHtml;
-        }
-
-        // --- Event Listeners ---
-        document.getElementById('uploadCsvBtn').addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => { if (e.target.files.length > 0) handleFiles(e.target.files); });
-        showDestStagingToggle.addEventListener('change', renderTable);
-        
-        selectAllHubsBtn.addEventListener('click', () => {
-            const btns = hubButtonsContainer.querySelectorAll('button');
-            if (btns.length === 0) return;
-            isAllSelected = !isAllSelected;
-            btns.forEach(b => {
-                if (isAllSelected) b.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active-hub bg-slate-800 text-white border-transparent hover:bg-brand-600 hover:shadow-brand-500/30 transform hover:-translate-y-0.5";
-                else b.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm bg-white/60 text-slate-500 border border-slate-200 hover:border-slate-400 hover:bg-white";
-            });
-            selectAllHubsBtn.textContent = isAllSelected ? "Deselect Semua" : "Pilih Semua";
-            renderTable();
-        });
-
-        // --- File Upload & Supabase Logic ---
-        async function handleFiles(files) {
-            const valid = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.csv'));
-            if (valid.length === 0) return showToast("Format Ditolak", "Mohon pilih file berektensi .csv", "error");
-
-            showLoading("Memproses File CSV", "Mengekstrak matriks data logistik...");
-            
-            try {
-                let allNew = [];
-                const promises = valid.map(file => new Promise((res, rej) => Papa.parse(file, {
-                    header: true, skipEmptyLines: true, transformHeader: h => h.trim().toLowerCase(),
-                    complete: r => res(r.data), error: e => rej(e)
-                })));
-
-                const results = await Promise.all(promises);
-                results.forEach(fData => {
-                    fData.forEach(r => {
-                        // Mendukung format CSV lama maupun baru (awb, destination_hub, latest_op_code)
-                        let awbVal = r['awb'] || r['awb_no'];
-                        
-                        if (awbVal) {
-                            let destHub = r['destination_hub'] || r['destination_uz'] || '';
-                            let fopCode = r['latest_op_code'] || r['fop_code_internal'] || '';
-                            
-                            allNew.push({
-                                awb_no: awbVal.toString().trim(),
-                                destination_uz: destHub ? destHub.substring(0, 3).toUpperCase() : '',
-                                destination_staging: r['destination_staging'] || '',
-                                fop_code_internal: fopCode,
-                                expect_delivery_tm: r['expect_delivery_tm'] || r['expect_delivery_time'] || ''
-                            });
-                        }
-                    });
-                });
-
-                if (allNew.length > 0) {
-                    document.getElementById('loadingDesc').textContent = "Sinkronisasi (Upsert) ke Database Cloud...";
-                    await uploadDataToSupabase(allNew);
-                    await loadAwbDataFromSupabase();
-                    hideLoading();
-                    showUploadResult(allNew.length);
-                } else throw new Error();
-            } catch (error) {
-                hideLoading();
-                showToast("Proses Gagal", "Terjadi kegagalan saat membaca atau mengunggah data.", "error");
-            }
-        }
-
-        async function uploadDataToSupabase(dataArray) {
-            for (let i = 0; i < dataArray.length; i += 1000) {
-                try {
-                    // Menambahkan ?on_conflict=awb_no agar database tahu kolom mana yang jadi acuan untuk menimpa data
-                    const res = await fetch(`${SUPABASE_BASE_URL}awb_data?on_conflict=awb_no`, {
-                        method: 'POST', headers: {
-                            'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}`,
-                            'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'
-                        }, body: JSON.stringify(dataArray.slice(i, i + 1000))
-                    });
-                    
-                    if (!res.ok) {
-                        const err = await res.json();
-                        console.error("Gagal melakukan Upsert ke Supabase:", err);
-                    }
-                } catch (e) {
-                    console.error("Terjadi kesalahan jaringan saat unggah:", e);
-                }
-            }
-        }
-
-        // --- Modals Logic (FOP Group & Delete) ---
-        // Setup simple open/close functions with smooth scale transitions
-        const modals = {
-            fop: { wrap: document.getElementById('fopModal'), content: document.getElementById('fopModalContent') },
-            del: { wrap: document.getElementById('deleteModal'), content: document.getElementById('deleteModalContent') }
+      for (const [category, count] of entries) {
+        const key = category.toLowerCase();
+        const style = colors[key] || { icon: 'fa-layer-group', tone: 'slate', label: 'Kategori FOP lainnya' };
+        const percentage = total ? (count / total) * 100 : 0;
+        const toneMap = {
+          emerald: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+          amber: 'bg-amber-50 text-amber-700 border-amber-100',
+          slate: 'bg-slate-100 text-slate-700 border-slate-200',
+          blue: 'bg-blue-50 text-blue-700 border-blue-100',
+          violet: 'bg-violet-50 text-violet-700 border-violet-100',
+          rose: 'bg-rose-50 text-rose-700 border-rose-100'
         };
+        html += `
+          <article class="metric-card glass rounded-2xl p-4 sm:p-5 border ${toneMap[style.tone] || toneMap.slate}">
+            <div class="flex items-center justify-between gap-2"><span class="text-[10px] uppercase tracking-widest font-extrabold opacity-70">${escapeHtml(category)}</span><i class="fa-solid ${style.icon} text-lg opacity-70"></i></div>
+            <p class="text-2xl sm:text-3xl font-black mt-3 tracking-tight" data-count="${count}">0</p>
+            <div class="flex items-end justify-between gap-2 mt-1"><span class="text-xs font-bold">${percentage.toFixed(1)}%</span><span class="text-[9px] opacity-70 text-right">${style.label}</span></div>
+            <div class="h-1.5 bg-black/5 rounded-full mt-3 overflow-hidden"><div class="h-full bg-current rounded-full" style="width:${Math.max(0, Math.min(percentage, 100))}%"></div></div>
+          </article>`;
+      }
+      statsContainer.innerHTML = html;
+      statsContainer.querySelectorAll('[data-count]').forEach(el => animateValue(el, el.dataset.count));
+    }
 
-        function openModal(type) {
-            modals[type].wrap.classList.remove('hidden');
-            setTimeout(() => {
-                modals[type].content.classList.remove('scale-95', 'opacity-0');
-                modals[type].content.classList.add('scale-100', 'opacity-100');
-            }, 10);
-        }
-        function closeModal(type) {
-            modals[type].content.classList.remove('scale-100', 'opacity-100');
-            modals[type].content.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { modals[type].wrap.classList.add('hidden'); if(type === 'fop') renderTable(); }, 300);
-        }
+    // Tabel komposisi per HUB. Tidak ada breakdown opcode pada tabel ini:
+    // setiap kategori tampil sebagai satu kolom, mengikuti urutan grup Matrix Explorer.
+    function renderHubTrendChart() {
+      const container = $('hubTrendChart');
+      if (!container) return;
 
-        document.getElementById('openFopModalBtn').addEventListener('click', () => { renderFopGroupList(); openModal('fop'); });
-        document.getElementById('closeFopModalBtn').addEventListener('click', () => closeModal('fop'));
-        document.getElementById('fopModalBackdrop').addEventListener('click', () => closeModal('fop'));
+      // Grafik tetap menggabungkan Mid Mile Region + Transport,
+      // sedangkan tabel persentase per HUB menampilkan keduanya terpisah.
+      const dates = [];
+      const now = new Date();
+      for (let offset = 6; offset >= 0; offset--) {
+        const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+        const yyyy = day.getFullYear();
+        const mm = String(day.getMonth() + 1).padStart(2, '0');
+        const dd = String(day.getDate()).padStart(2, '0');
+        dates.push(`${yyyy}-${mm}-${dd}`);
+      }
 
-        document.getElementById('openDeleteModalBtn').addEventListener('click', () => { populateDeleteValues(); openModal('del'); });
-        document.getElementById('cancelDeleteBtn').addEventListener('click', () => closeModal('del'));
-        document.getElementById('deleteModalBackdrop').addEventListener('click', () => closeModal('del'));
+      const selectedHubs = getSelectedHubs();
+      const hubFilterActive = selectedHubs.length !== availableHubs.size;
+      const hubSet = new Set(selectedHubs);
+      const dateSet = new Set(dates);
+      const daily = Object.fromEntries(dates.map(date => [date, { total: 0, combined: 0, seen: new Set() }]));
 
-        // --- FOP Logic ---
-        const cancelEditFopBtn = document.getElementById('cancelEditFopBtn');
-        const addFopGroupBtn = document.getElementById('addFopGroupBtn');
-        const fopCategoryInput = document.getElementById('fopCategoryInput');
-        const fopValuesInput = document.getElementById('fopValuesInput');
+      for (const row of globalRawData) {
+        const date = getDatePart(row.expect_delivery_tm || row.expect_delivery_time);
+        if (!dateSet.has(date)) continue;
+        const hub = getDestinationHub(row);
+        if (hubFilterActive && !hubSet.has(hub)) continue;
+        const awb = String(row.awb_no || row.awb || '').trim();
+        if (!awb || daily[date].seen.has(awb)) continue;
+        daily[date].seen.add(awb);
+        const bucket = daily[date];
+        bucket.total += 1;
+        const category = normalizeCode(classifyAwb(row).category);
+        if (category === 'MIDMILEREGION' || category === 'TRANSPORT') bucket.combined += 1;
+      }
 
-        function resetFopForm() {
-            fopCategoryInput.value = ''; fopValuesInput.value = ''; editingFopIndex = -1;
-            addFopGroupBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Simpan';
-            cancelEditFopBtn.classList.add('hidden');
-        }
-        cancelEditFopBtn.addEventListener('click', resetFopForm);
-        
-        addFopGroupBtn.addEventListener('click', () => {
-            let cat = fopCategoryInput.value.trim(); let vals = fopValuesInput.value.trim();
-            if (!cat || !vals) return showToast("Input Kosong", "Isi Nama dan Nilai FOP.", "error");
-            
-            let arr = vals.split(',').map(v => v.trim()).filter(v => v !== '');
-            if (editingFopIndex >= 0) fopGroupConfig[editingFopIndex] = { category: cat, items: arr };
-            else fopGroupConfig.push({ category: cat, items: arr });
+      const values = dates.map(date => {
+        const item = daily[date];
+        return {
+          date,
+          combined: item.total ? (item.combined / item.total) * 100 : 0,
+          combinedCount: item.combined,
+          total: item.total
+        };
+      });
+      const hasAnyRows = values.some(item => item.total > 0);
+      if (!hasAnyRows) {
+        container.innerHTML = '<div class="h-full min-h-[210px] flex flex-col items-center justify-center text-center text-slate-400 px-4"><i class="fa-solid fa-chart-line text-2xl mb-2 text-slate-300"></i><p class="text-xs font-semibold">Belum ada data EDD dalam 7 hari terakhir</p><p class="text-[10px] mt-1">Periksa filter HUB atau tanggal EDD pada data.</p></div>';
+        return;
+      }
 
-            fetch(supabaseUrl, {
-                method: 'POST', headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
-                body: JSON.stringify({ id: 1, config: fopGroupConfig })
-            }).catch(e=>{});
+      // Skala menempatkan standar 5% selalu terlihat. Nilai harian ditampilkan
+      // melalui label titik agar tetap terbaca ketika angkanya jauh di bawah standar.
+      const maxValue = Math.max(5, ...values.map(item => item.combined));
+      const yMax = Math.max(6, Math.ceil((maxValue * 1.18) * 2) / 2);
+      const width = 780;
+      const height = 270;
+      const left = 58, right = 24, top = 22, bottom = 42;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const x = index => left + (plotWidth * index / 6);
+      const y = value => top + plotHeight - (value / yMax) * plotHeight;
+      const tickStep = yMax <= 8 ? 1 : Math.max(2, Math.ceil(yMax / 7));
+      const ticks = [];
+      for (let tick = 0; tick <= yMax; tick += tickStep) ticks.push(tick);
+      if (!ticks.includes(5)) ticks.push(5);
+      ticks.sort((a, b) => a - b);
 
-            localStorage.setItem('awbFopGroupConfig', JSON.stringify(fopGroupConfig));
-            resetFopForm(); renderFopGroupList(); showToast("Disimpan", "Konfigurasi FOP berhasil diperbarui.");
+      const grid = ticks.map(tick => {
+        const isStandard = tick === 5;
+        return `<g>
+          <line x1="${left}" y1="${y(tick)}" x2="${width-right}" y2="${y(tick)}" stroke="${isStandard ? '#fb7185' : '#e9eef4'}" stroke-width="${isStandard ? 2 : 1}" ${isStandard ? 'stroke-dasharray="8 6"' : ''}/>
+          <text x="${left-13}" y="${y(tick)+4}" text-anchor="end" font-size="11" font-weight="${isStandard ? 900 : 650}" fill="${isStandard ? '#e11d48' : '#91a0b4'}">${tick}%</text>
+        </g>`;
+      }).join('');
+      const points = values.map((item, index) => `${x(index)},${y(item.combined)}`).join(' ');
+      const areaPath = `M ${x(0)} ${top+plotHeight} L ${values.map((item,index)=>`${x(index)} ${y(item.combined)}`).join(' L ')} L ${x(6)} ${top+plotHeight} Z`;
+      const xLabels = values.map((item,index) => {
+        const labelDate = new Date(`${item.date}T00:00:00`);
+        const label = labelDate.toLocaleDateString('id-ID', { day:'2-digit', month:'short' });
+        return `<text x="${x(index)}" y="${height-14}" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">${label}</text>`;
+      }).join('');
+      const dots = values.map((item,index) => {
+        const labelY = Math.max(top+11, y(item.combined)-14);
+        const labelText = `${item.combined.toFixed(1)}%`;
+        const labelWidth = 38;
+        const title = `Region + Transport · ${item.date}: ${item.combined.toFixed(2)}% (${item.combinedCount.toLocaleString('id-ID')} dari ${item.total.toLocaleString('id-ID')} AWB)`;
+        return `<g>
+          <circle cx="${x(index)}" cy="${y(item.combined)}" r="6" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"><title>${escapeHtml(title)}</title></circle>
+          <rect x="${x(index)-labelWidth/2}" y="${labelY-10}" width="${labelWidth}" height="16" rx="6" fill="#e8faf6" stroke="#b8eee2"/>
+          <text x="${x(index)}" y="${labelY+1}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f766e">${labelText}</text>
+        </g>`;
+      }).join('');
+      const latest = values[values.length-1];
+      const latestTone = latest.combined > 5 ? 'text-rose-600' : 'text-teal-700';
+      const totalAwb = values.reduce((sum,item)=>sum+item.total,0);
+
+      container.innerHTML = `<div class="chart-summary flex items-center justify-between gap-3 px-1 mb-1">
+          <div><p class="text-[9px] uppercase tracking-[.16em] font-black text-slate-400">Persentase hari terakhir</p><p class="text-xl sm:text-2xl font-black ${latestTone} tabular-nums mt-0.5">${latest.combined.toFixed(1)}%</p></div>
+          <div class="text-right"><p class="text-[10px] font-bold text-slate-500">${latest.date}</p><p class="text-[10px] text-slate-400 mt-1">${latest.combinedCount.toLocaleString('id-ID')} dari ${latest.total.toLocaleString('id-ID')} AWB</p></div>
+        </div>
+        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Grafik persentase gabungan Mid Mile Region dan Transport selama tujuh hari terakhir dengan standar lima persen">
+          <defs><linearGradient id="trendAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#14b8a6" stop-opacity=".20"/><stop offset="100%" stop-color="#14b8a6" stop-opacity=".015"/></linearGradient></defs>
+          ${grid}
+          <line x1="${left}" y1="${top}" x2="${left}" y2="${top+plotHeight}" stroke="#d5dee9"/>
+          <line x1="${left}" y1="${top+plotHeight}" x2="${width-right}" y2="${top+plotHeight}" stroke="#d5dee9"/>
+          <path d="${areaPath}" fill="url(#trendAreaGradient)"/>
+          <polyline points="${points}" fill="none" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}${xLabels}
+        </svg>
+        <div class="flex items-center justify-between gap-2 mt-0.5 px-1 text-[8px] text-slate-400"><span>Basis: AWB unik per tanggal EDD</span><span>${totalAwb.toLocaleString('id-ID')} AWB · 7 hari</span></div>`;
+    }
+
+    // Tabel per HUB: Mid Mile Region, Transport, Mid Mile Other, dan kategori lain
+    // selalu berada pada kolom terpisah. Hanya Mid Mile Region > 5% yang merah.
+    function renderHubPercentageTable(filteredRows, categoriesSet, categoryTotals) {
+      const head = $('hubPercentageHead');
+      const body = $('hubPercentageBody');
+      const perHub = {};
+      const globalCounts = {};
+      let globalTotal = 0;
+
+      for (const row of filteredRows) {
+        const awb = String(row.awb_no || row.awb || '').trim();
+        if (!awb) continue;
+        const hub = getDestinationHub(row) || '(Blank)';
+        const category = classifyAwb(row).category || '(Blank)';
+        if (!perHub[hub]) perHub[hub] = { total: 0, counts: {} };
+        perHub[hub].total += 1;
+        perHub[hub].counts[category] = (perHub[hub].counts[category] || 0) + 1;
+        globalCounts[category] = (globalCounts[category] || 0) + 1;
+        globalTotal += 1;
+      }
+
+      // Kategori utama tetap terlihat. Kolom 'Mid Mile Belum Terbaca'
+      // hanya ditampilkan bila ada AWB yang benar-benar belum memiliki lokasi.
+      const orderedCategories = [
+        'Mid Mile Region',
+        'Transport',
+        'Mid Mile Other'
+      ];
+      if ((globalCounts['Mid Mile Belum Terbaca'] || 0) > 0) {
+        orderedCategories.push('Mid Mile Belum Terbaca');
+      }
+      const remainingCategories = [...categoriesSet]
+        .filter(category => !orderedCategories.includes(category))
+        .sort((a,b) => {
+          const pa = getCategoryPriority(a), pb = getCategoryPriority(b);
+          if (pa !== pb) return pa-pb;
+          return (categoryTotals[b] || 0) - (categoryTotals[a] || 0) || a.localeCompare(b);
         });
+      orderedCategories.push(...remainingCategories);
 
-        window.editFopGroup = (idx) => {
-            editingFopIndex = idx; let g = fopGroupConfig[idx];
-            fopCategoryInput.value = g.category; fopValuesInput.value = g.items.join(', ');
-            addFopGroupBtn.innerHTML = '<i class="fa-solid fa-check"></i> Update';
-            cancelEditFopBtn.classList.remove('hidden'); fopCategoryInput.focus();
-        };
+      const headerBase = 'px-2 py-3 text-[8px] uppercase tracking-wide font-black border-b border-r border-slate-200 whitespace-normal text-center align-middle leading-tight';
+      let headerHtml = `<tr><th class="sticky-col ${headerBase} w-[58px] bg-slate-50 text-slate-500">HUB</th>`;
+      orderedCategories.forEach(category => {
+        let tone = 'text-slate-600 bg-slate-50';
+        if (category === 'Mid Mile Region') tone = 'text-emerald-800 bg-emerald-50/90';
+        else if (category === 'Transport') tone = 'text-blue-800 bg-blue-50/90';
+        else if (category === 'Mid Mile Other') tone = 'text-amber-800 bg-amber-50/90';
+        else if (category === 'Mid Mile Belum Terbaca') tone = 'text-slate-600 bg-slate-100';
+        headerHtml += `<th class="${headerBase} ${tone}">${escapeHtml(category)}</th>`;
+      });
+      headerHtml += `</tr>`;
+      head.innerHTML = headerHtml;
 
-        window.deleteFopGroup = (idx) => {
-            fopGroupConfig.splice(idx, 1);
-            localStorage.setItem('awbFopGroupConfig', JSON.stringify(fopGroupConfig));
-            if (editingFopIndex === idx) resetFopForm();
-            renderFopGroupList(); showToast("Terhapus", "Aturan grup FOP dihapus.");
-        };
+      const hubs = Object.keys(perHub).sort((a,b)=>a.localeCompare(b,'id',{numeric:true,sensitivity:'base'}));
+      if (!hubs.length) {
+        body.innerHTML = `<tr><td colspan="${orderedCategories.length+1}" class="px-4 py-9 text-center text-xs text-slate-400">Belum ada data berdasarkan filter aktif.</td></tr>`;
+        return;
+      }
 
-        function renderFopGroupList() {
-            const body = document.getElementById('fopGroupTableBody');
-            if (fopGroupConfig.length === 0) {
-                body.innerHTML = '<tr><td colspan="3" class="px-6 py-12 text-center text-slate-400 font-medium">Belum ada aturan pengelompokan.</td></tr>'; return; 
-            }
-            let html = '';
-            fopGroupConfig.forEach((g, i) => {
-                let badges = g.items.map(it => `<span class="inline-block bg-slate-100 border border-slate-200 text-slate-600 px-2 py-1 rounded-md text-[10px] font-bold mr-1 mb-1">${it}</span>`).join('');
-                html += `<tr class="hover:bg-slate-50 transition-colors group">
-                    <td class="px-6 py-4 font-extrabold text-slate-800">${g.category}</td>
-                    <td class="px-6 py-4">${badges}</td>
-                    <td class="px-6 py-4 text-center whitespace-nowrap">
-                        <div class="flex items-center justify-center gap-2 opacity-20 group-hover:opacity-100 transition-opacity">
-                            <button onclick="editFopGroup(${i})" class="text-slate-400 hover:text-brand-600 w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-slate-200 shadow-sm transition-transform hover:scale-110"><i class="fa-solid fa-pen text-[10px]"></i></button>
-                            <button onclick="deleteFopGroup(${i})" class="text-slate-400 hover:text-rose-600 w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-slate-200 shadow-sm transition-transform hover:scale-110"><i class="fa-solid fa-trash-can text-[10px]"></i></button>
-                        </div>
-                    </td></tr>`;
-            });
-            body.innerHTML = html;
+      const renderCell = (category, count, total, isGlobal=false) => {
+        const percentage = total ? count / total * 100 : 0;
+        const isRegionAlert = category === 'Mid Mile Region' && percentage > 5;
+        let tone = 'text-slate-700';
+        if (category === 'Mid Mile Region') tone = isRegionAlert ? 'text-rose-700' : 'text-emerald-800';
+        else if (category === 'Transport') tone = 'text-blue-800';
+        else if (category === 'Mid Mile Other') tone = 'text-amber-800';
+        else if (category === 'Mid Mile Belum Terbaca') tone = 'text-slate-500';
+        const alertStyle = isRegionAlert ? 'bg-rose-50 ring-1 ring-inset ring-rose-200' : '';
+        const globalStyle = isGlobal ? 'global-total-cell bg-slate-50 border-t border-slate-200' : '';
+        return `<td class="percentage-cell !min-w-0 px-1.5 py-2 text-center border-b border-r ${isGlobal ? 'border-slate-200' : 'border-slate-100'} ${tone} ${alertStyle} ${globalStyle}" title="${escapeHtml(category)}: ${percentage.toFixed(1)}% (${count.toLocaleString('id-ID')} AWB)"><span class="pct">${percentage.toFixed(1)}%</span><span class="count">${count.toLocaleString('id-ID')} AWB</span></td>`;
+      };
+
+      let bodyHtml = '';
+      for (const hub of hubs) {
+        const info = perHub[hub];
+        bodyHtml += `<tr class="hover:bg-slate-50/80"><td class="sticky-col px-2 py-2 text-center text-[11px] font-black text-slate-800 border-b border-r border-slate-200 whitespace-nowrap">${escapeHtml(hub)}</td>`;
+        for (const category of orderedCategories) {
+          bodyHtml += renderCell(category, info.counts[category] || 0, info.total);
         }
+        bodyHtml += `</tr>`;
+      }
 
-        // --- Delete Data Logic ---
-        const deleteCriteriaSelect = document.getElementById('deleteCriteriaSelect');
-        const deleteValueSelect = document.getElementById('deleteValueSelect');
-        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      bodyHtml += `<tr class="global-total-row"><td class="sticky-col global-total-label px-2 py-2 text-center border-r border-slate-200"><span class="global-total-title">Total Global</span><span class="global-total-count">${globalTotal.toLocaleString('id-ID')} AWB</span></td>`;
+      for (const category of orderedCategories) {
+        bodyHtml += renderCell(category, globalCounts[category] || 0, globalTotal, true);
+      }
+      bodyHtml += `</tr>`;
+      body.innerHTML = bodyHtml;
+    }
 
-        function populateDeleteValues() {
-            const criteria = deleteCriteriaSelect.value;
-            deleteValueSelect.innerHTML = '';
-            let options = [];
-            
-            if (criteria === 'bulan') {
-                let months = new Set();
-                globalRawData.forEach(row => {
-                    let d = (row['expect_delivery_tm'] || '').trim();
-                    if (d.length >= 7) months.add(d.substring(0, 7));
-                });
-                options = Array.from(months).sort().reverse();
-            } else if (criteria === 'destinasi') { options = Array.from(availableHubs).sort(); } 
-            else if (criteria === 'fop') { options = fopGroupConfig.map(g => g.category).sort(); }
+    function renderTable() {
+      const filteredRows = getFilteredRows();
+      const showStaging = showDestStagingToggle.checked;
+      const grouped = {};
+      const categoryTotals = {};
+      const allAwbs = [];
+      const reportMap = {};
+      const categoriesSet = new Set();
+      const opcodeSets = {
+        'Mid Mile Region': new Set(),
+        'Transport': new Set()
+      };
 
-            if (options.length === 0) {
-                deleteValueSelect.innerHTML = '<option value="">Data Kosong</option>';
-                confirmDeleteBtn.disabled = true;
+      // Siapkan data per HUB/staging. Mid Mile Region dan Transport
+      // masing-masing dipecah lagi menjadi kolom per opcode/FOP.
+      for (const row of filteredRows) {
+        const awb = String(row.awb_no || row.awb || '').trim();
+        if (!awb) continue;
+        const hub = getDestinationHub(row) || '(Blank)';
+        const staging = String(row.destination_staging || '').trim() || '(Blank)';
+        const rawFop = getRawFop(row);
+        const classification = classifyAwb(row);
+        const category = classification.category || '(Blank)';
+        const groupKey = showStaging ? staging : 'ALL';
+        const isOpcodeBreakdown = category === 'Mid Mile Region' || category === 'Transport';
+        const columnKey = isOpcodeBreakdown ? `${category}|||${rawFop}` : category;
+
+        categoriesSet.add(category);
+        allAwbs.push(awb);
+        if (isOpcodeBreakdown) opcodeSets[category].add(rawFop);
+
+        if (!grouped[hub]) grouped[hub] = {};
+        if (!grouped[hub][groupKey]) grouped[hub][groupKey] = {};
+        if (!grouped[hub][groupKey][columnKey]) grouped[hub][groupKey][columnKey] = new Set();
+        grouped[hub][groupKey][columnKey].add(awb);
+
+        categoryTotals[category] = (categoryTotals[category] || 0) + 1;
+
+        if (!reportMap[hub]) reportMap[hub] = {};
+        if (!reportMap[hub][category]) reportMap[hub][category] = new Set();
+        reportMap[hub][category].add(`${awb}${rawFop && rawFop !== '(Blank)' ? ` ${rawFop}` : ''}`);
+      }
+
+      window.currentFilteredAwbs = allAwbs;
+      window.currentGroupedData = grouped;
+      window.currentReportMap = reportMap;
+      renderStats(filteredRows, categoryTotals);
+      renderHubTrendChart();
+      renderHubPercentageTable(filteredRows, categoriesSet, categoryTotals);
+
+      const hubs = Object.keys(grouped).sort();
+      if (!hubs.length) {
+        emptyState.classList.remove('hidden');
+        dataTable.classList.add('hidden');
+        tableHead.innerHTML = '';
+        tableBody.innerHTML = '';
+        window.currentExportHeaders = [];
+        window.currentExportData = [];
+        return;
+      }
+      emptyState.classList.add('hidden');
+      dataTable.classList.remove('hidden');
+
+      const sortOpcodes = (a, b) => {
+        if (a === '(Blank)') return 1;
+        if (b === '(Blank)') return -1;
+        return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+      };
+
+      // Urutan kolom mengikuti kebutuhan operasional:
+      // 1) Mid Mile Region per opcode, 2) Transport per opcode,
+      // 3) Mid Mile Other, 4) lokasi belum terbaca, lalu kategori lain.
+      const columnGroups = [];
+      const flatColumns = [];
+      const pushOpcodeGroup = (category, toneClass) => {
+        const codes = [...(opcodeSets[category] || [])].sort(sortOpcodes);
+        if (!codes.length) return;
+        const columns = codes.map(code => ({
+          key: `${category}|||${code}`,
+          exportLabel: `${category} - ${code}`,
+          label: code,
+          category,
+          isOpcode: true
+        }));
+        columnGroups.push({ category, toneClass, columns });
+      };
+      pushOpcodeGroup('Mid Mile Region', 'region');
+      pushOpcodeGroup('Transport', 'transport');
+
+      const orderedFlatCategories = [
+        'Mid Mile Other',
+        'Mid Mile Belum Terbaca'
+      ];
+      orderedFlatCategories.forEach(category => {
+        if (categoriesSet.has(category)) flatColumns.push({ key: category, exportLabel: category, label: category, category });
+      });
+
+      const remainingCategories = [...categoriesSet]
+        .filter(category => ![
+          'Mid Mile Region', 'Transport', 'Mid Mile Other', 'Mid Mile Belum Terbaca'
+        ].includes(category))
+        .sort((a, b) => {
+          const pa = getCategoryPriority(a), pb = getCategoryPriority(b);
+          if (pa !== pb) return pa - pb;
+          return (categoryTotals[b] || 0) - (categoryTotals[a] || 0) || a.localeCompare(b);
+        });
+      remainingCategories.forEach(category => flatColumns.push({ key: category, exportLabel: category, label: category, category }));
+
+      const allColumns = [
+        ...columnGroups.flatMap(group => group.columns),
+        ...flatColumns
+      ];
+      const hasTwoLevelHeader = columnGroups.length > 0;
+
+      const exportHeaders = ['HUB'];
+      if (showStaging) exportHeaders.push('Dest Staging');
+      allColumns.forEach(column => exportHeaders.push(column.exportLabel));
+      exportHeaders.push('Total');
+      window.currentExportHeaders = exportHeaders;
+      window.currentExportData = [];
+
+      // Header dua tingkat: Region dan Transport menjadi grup dengan subkolom opcode.
+      const baseHeaderClass = 'px-5 py-4 text-[10px] uppercase tracking-widest font-extrabold border-b border-r border-slate-200 whitespace-nowrap';
+      let header = '<tr>';
+      header += `<th rowspan="${hasTwoLevelHeader ? 2 : 1}" class="sticky-corner ${baseHeaderClass} text-left">HUB</th>`;
+      if (showStaging) header += `<th rowspan="${hasTwoLevelHeader ? 2 : 1}" class="sticky-head ${baseHeaderClass} text-left">Dest Staging</th>`;
+
+      if (hasTwoLevelHeader) {
+        columnGroups.forEach(group => {
+          const groupClass = group.toneClass === 'region'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-100'
+            : 'bg-blue-50 text-blue-800 border-blue-100';
+          header += `<th colspan="${group.columns.length}" class="sticky-head ${baseHeaderClass} text-center ${groupClass}">${escapeHtml(group.category)}</th>`;
+        });
+        flatColumns.forEach(column => {
+          header += `<th rowspan="2" class="sticky-head ${baseHeaderClass} text-right">${escapeHtml(column.label)}</th>`;
+        });
+        header += `<th rowspan="2" class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100 whitespace-nowrap">Total</th>`;
+        header += '</tr><tr>';
+        columnGroups.forEach(group => {
+          const subClass = group.toneClass === 'region'
+            ? 'bg-emerald-50/70 text-emerald-700'
+            : 'bg-blue-50/70 text-blue-700';
+          group.columns.forEach(column => {
+            header += `<th class="sticky-subhead px-5 py-3 text-right text-[10px] font-extrabold uppercase tracking-widest border-b border-r border-slate-200 whitespace-nowrap ${subClass}">${escapeHtml(column.label)}</th>`;
+          });
+        });
+        header += '</tr>';
+      } else {
+        flatColumns.forEach(column => {
+          header += `<th class="sticky-head ${baseHeaderClass} text-right">${escapeHtml(column.label)}</th>`;
+        });
+        header += `<th class="sticky-head px-5 py-4 text-right text-[10px] uppercase tracking-widest font-black text-brand-800 bg-brand-50 border-b border-brand-100">Total</th></tr>`;
+      }
+      tableHead.innerHTML = header;
+
+      const columnTotals = {};
+      let grandTotal = 0;
+      let body = '';
+      hubs.forEach(hub => {
+        const stagingKeys = Object.keys(grouped[hub]).sort();
+        stagingKeys.forEach((staging, index) => {
+          const cellData = grouped[hub][staging];
+          const rowExport = [hub];
+          if (showStaging) rowExport.push(staging === 'ALL' ? '-' : staging);
+          let rowTotal = 0;
+          body += '<tr>';
+          if (index === 0) body += `<td rowspan="${stagingKeys.length}" class="sticky-col px-5 py-4 text-sm font-extrabold border-b border-r border-slate-200 align-top whitespace-nowrap">${escapeHtml(hub)}</td>`;
+          if (showStaging) body += `<td class="px-5 py-4 text-sm font-semibold text-slate-600 border-b border-r border-slate-100 whitespace-nowrap">${escapeHtml(staging)}</td>`;
+
+          allColumns.forEach(column => {
+            const set = cellData[column.key] || new Set();
+            const count = set.size;
+            rowTotal += count;
+            columnTotals[column.key] = (columnTotals[column.key] || 0) + count;
+            rowExport.push(count);
+            if (count > 0) {
+              const awbs = [...set].join('\n');
+              const tone = column.category === 'Mid Mile Region' ? 'text-emerald-800' : column.category === 'Transport' ? 'text-blue-800' : 'text-slate-700';
+              body += `<td class="copy-cell px-5 py-4 text-right text-sm font-bold ${tone} tabular-nums border-b border-r border-slate-100" data-copy="${encodeURIComponent(awbs)}" title="Klik untuk menyalin ${count} AWB (${escapeHtml(column.exportLabel)})">${count.toLocaleString('id-ID')} <i class="fa-regular fa-copy text-brand-500 ml-1 opacity-0 hover:opacity-100"></i></td>`;
             } else {
-                confirmDeleteBtn.disabled = false;
-                options.forEach(opt => {
-                    let el = document.createElement('option');
-                    el.value = opt; el.textContent = opt; deleteValueSelect.appendChild(el);
-                });
+              body += '<td class="px-5 py-4 text-right text-sm text-slate-300 border-b border-r border-slate-100">-</td>';
             }
+          });
+
+          body += `<td class="px-5 py-4 text-right text-sm font-black text-brand-800 bg-brand-50/60 border-b border-brand-100">${rowTotal.toLocaleString('id-ID')}</td></tr>`;
+          rowExport.push(rowTotal);
+          window.currentExportData.push(rowExport);
+          grandTotal += rowTotal;
+        });
+      });
+
+      let totalRow = `<tr class="bg-slate-900 text-white"><td colspan="${showStaging ? 2 : 1}" class="sticky-col bg-slate-900 px-5 py-5 text-right text-[10px] uppercase tracking-widest font-black border-r border-slate-700">Total Global</td>`;
+      const exportTotal = ['Total Global'];
+      if (showStaging) exportTotal.push('');
+      allColumns.forEach(column => {
+        const value = columnTotals[column.key] || 0;
+        totalRow += `<td class="px-5 py-5 text-right text-sm font-bold border-r border-slate-700">${value.toLocaleString('id-ID')}</td>`;
+        exportTotal.push(value);
+      });
+      totalRow += `<td class="px-5 py-5 text-right text-base font-black text-brand-300 bg-slate-950">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+      exportTotal.push(grandTotal);
+      window.currentExportData.push(exportTotal);
+      tableBody.innerHTML = body + totalRow;
+    }
+
+    async function copyText(text) {
+      if (!text) throw new Error('Tidak ada teks untuk disalin.');
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const success = document.execCommand('copy');
+      textarea.remove();
+      if (!success) throw new Error('Browser tidak mengizinkan penyalinan otomatis.');
+    }
+
+    function parseCsvFile(file) {
+      return new Promise((resolve, reject) => {
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          transformHeader: header => String(header || '').replace(/^\uFEFF/, '').trim().toLowerCase(),
+          // PapaParse mendeteksi delimiter otomatis (file export yang dilampirkan menggunakan |).
+          complete: result => {
+            if (result.errors && result.errors.length) {
+              const serious = result.errors.filter(error => error.code !== 'TooFewFields');
+              if (serious.length) console.warn('Peringatan parser CSV:', serious.slice(0, 5));
+            }
+            resolve(result.data || []);
+          },
+          error: reject
+        });
+      });
+    }
+
+    function normalizeCsvRow(row) {
+      const awb = String(row.awb || row.awb_no || '').trim();
+      if (!awb) return null;
+      const destinationHub = row.destination_hub || row.destination_uz || '';
+      const destinationHubCode = normalizeCode(destinationHub);
+      const latestLocation = normalizeCode(row.latest_opcode_location || '');
+      return {
+        awb_no: awb,
+        destination_uz: destinationHubCode.length > 3 && destinationHubCode.includes('-') ? destinationHubCode.substring(0, 3) : destinationHubCode,
+        destination_staging: String(row.destination_staging || '').trim(),
+        fop_code_internal: String(row.latest_op_code || row.fop_code_internal || '').trim(),
+        latest_opcode_location: latestLocation,
+        expect_delivery_tm: String(row.expect_delivery_tm || row.expect_delivery_time || '').trim()
+      };
+    }
+
+    async function uploadDataToSupabase(rows) {
+      const chunkSize = 500;
+      let sent = 0;
+      for (let index = 0; index < rows.length; index += chunkSize) {
+        const batch = rows.slice(index, index + chunkSize);
+        const response = await fetch(`${AWB_ENDPOINT}?on_conflict=awb_no`, {
+          method: 'POST',
+          headers: supabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify(batch)
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error(`Upload batch ${Math.floor(index / chunkSize) + 1} gagal (${response.status}): ${detail}`);
         }
-        deleteCriteriaSelect.addEventListener('change', populateDeleteValues);
+        sent += batch.length;
+        $('loadingDesc').textContent = `Mengirim ${sent.toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} baris...`;
+      }
+      return sent;
+    }
 
-        confirmDeleteBtn.addEventListener('click', async () => {
-            const criteria = deleteCriteriaSelect.value;
-            const value = deleteValueSelect.value;
-            if (!value) return;
+    async function handleFiles(fileList) {
+      const files = [...fileList].filter(file => /\.csv$/i.test(file.name));
+      if (!files.length) return showToast('Format tidak sesuai', 'Pilih file dengan ekstensi .csv.', 'error');
+      showLoading('Membaca File CSV', 'Mendeteksi kolom dan menyiapkan data...');
+      try {
+        const parsedFiles = await Promise.all(files.map(parseCsvFile));
+        const normalizedRows = parsedFiles.flat().map(normalizeCsvRow).filter(Boolean);
+        if (!normalizedRows.length) throw new Error('Tidak ditemukan AWB valid. Pastikan file memiliki kolom awb atau awb_no.');
 
-            confirmDeleteBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menghapus...';
-            confirmDeleteBtn.disabled = true;
+        // Buang duplikasi AWB di kumpulan file yang diunggah. Baris terakhir dipakai.
+        const uniqueMap = new Map();
+        normalizedRows.forEach(row => uniqueMap.set(row.awb_no, row));
+        const rowsToUpload = [...uniqueMap.values()];
+        const missingLocation = rowsToUpload.filter(row => !row.latest_opcode_location).length;
 
-            try {
-                let queryUrl = `${SUPABASE_BASE_URL}awb_data?`;
-                if (criteria === 'bulan') queryUrl += `expect_delivery_tm=like.${value}*`;
-                else if (criteria === 'destinasi') queryUrl += `destination_uz=like.${value}*`;
-                else if (criteria === 'fop') {
-                    const targetGroup = fopGroupConfig.find(g => g.category === value);
-                    if (targetGroup && targetGroup.items.length > 0) {
-                        const itemsStr = targetGroup.items.map(item => `"${item}"`).map(encodeURIComponent).join(',');
-                        queryUrl += `fop_code_internal=in.(${itemsStr})`;
-                    } else {
-                        showToast("Aksi Ditolak", "Grup FOP yang dipilih tidak memiliki item (kosong).", "error");
-                        confirmDeleteBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Eksekusi Hapus';
-                        confirmDeleteBtn.disabled = false;
-                        return;
-                    }
-                }
+        $('loadingTitle').textContent = 'Menyinkronkan Data';
+        $('loadingDesc').textContent = 'Upsert AWB ke Supabase...';
+        const submitted = await uploadDataToSupabase(rowsToUpload);
+        await loadAwbDataFromSupabase(false);
+        hideLoading();
+        showToast('Sinkronisasi berhasil', `${submitted.toLocaleString('id-ID')} AWB dikirim. ${missingLocation.toLocaleString('id-ID')} baris tidak memiliki latest_opcode_location.`, missingLocation ? 'warning' : 'success');
+      } catch (error) {
+        console.error(error);
+        hideLoading();
+        showToast('Upload gagal', error.message || 'Terjadi kesalahan saat membaca atau mengirim CSV.', 'error');
+      } finally {
+        fileInput.value = '';
+      }
+    }
 
-                const res = await fetch(queryUrl, {
-                    method: 'DELETE', headers: { 'apikey': supabaseKey, 'Authorization': `Bearer ${supabaseKey}` }
-                });
+    function openModal(id) {
+      const modal = $(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => modal.classList.add('open'));
+    }
+    function closeModal(id) {
+      const modal = $(id);
+      modal.classList.remove('open');
+      setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 200);
+    }
 
-                if (res.ok) {
-                    showToast("Penghapusan Sukses", `Seluruh data terkait "${value}" berhasil dihapus secara permanen.`);
-                    closeModal('del'); await loadAwbDataFromSupabase(); 
-                } else throw new Error();
-            } catch (error) { showToast("Gagal Menghapus", "Terjadi kesalahan server.", "error"); } 
-            finally {
-                confirmDeleteBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Eksekusi Hapus';
-                confirmDeleteBtn.disabled = false;
-            }
+    function resetFopForm() {
+      $('fopCategoryInput').value = '';
+      $('fopValuesInput').value = '';
+      editingFopIndex = -1;
+      $('addFopGroupBtn').innerHTML = '<i class="fa-solid fa-plus mr-1"></i>Simpan';
+      $('cancelEditFopBtn').classList.add('hidden');
+    }
+
+    function renderFopGroupList() {
+      const body = $('fopGroupTableBody');
+      if (!fopGroupConfig.length) {
+        body.innerHTML = '<tr><td colspan="3" class="px-5 py-10 text-center text-slate-400">Belum ada aturan pengelompokan FOP.</td></tr>';
+        return;
+      }
+      body.innerHTML = fopGroupConfig.map((group, index) => {
+        const badges = (Array.isArray(group.items) ? group.items : []).map(item => `<span class="inline-block bg-slate-100 border border-slate-200 text-slate-600 px-2 py-1 rounded-md text-[10px] font-bold mr-1 mb-1">${escapeHtml(item)}</span>`).join('');
+        return `<tr class="hover:bg-slate-50"><td class="px-5 py-4 font-extrabold">${escapeHtml(group.category)}</td><td class="px-5 py-4">${badges || '<span class="text-slate-400">Tidak ada kode</span>'}</td><td class="px-5 py-4"><div class="flex justify-center gap-2"><button data-edit-fop="${index}" class="w-8 h-8 rounded-lg border border-slate-200 hover:text-brand-700"><i class="fa-solid fa-pen text-xs"></i></button><button data-delete-fop="${index}" class="w-8 h-8 rounded-lg border border-slate-200 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button></div></td></tr>`;
+      }).join('');
+    }
+
+    async function commitFopConfig(nextConfig, successMessage) {
+      const previous = fopGroupConfig;
+      fopGroupConfig = nextConfig;
+      try {
+        await saveFopConfigToSupabase();
+        renderFopGroupList();
+        renderTable();
+        showToast('Grup FOP diperbarui', successMessage);
+      } catch (error) {
+        fopGroupConfig = previous;
+        console.error(error);
+        showToast('Gagal menyimpan Grup FOP', error.message, 'error');
+        renderFopGroupList();
+      }
+    }
+
+    async function addOrUpdateFopGroup() {
+      const category = $('fopCategoryInput').value.trim();
+      const valuesText = $('fopValuesInput').value.trim();
+      if (!category || !valuesText) return showToast('Input belum lengkap', 'Isi nama kategori dan kode FOP.', 'error');
+      const items = [...new Set(valuesText.split(',').map(value => value.trim()).filter(Boolean))];
+      if (!items.length) return showToast('Kode tidak valid', 'Masukkan minimal satu kode FOP.', 'error');
+      const duplicateOwner = fopGroupConfig.findIndex((group, index) => index !== editingFopIndex && items.some(item => (group.items || []).some(old => normalizeCode(old) === normalizeCode(item))));
+      if (duplicateOwner >= 0) return showToast('Kode FOP duplikat', 'Salah satu kode sudah digunakan pada grup lain.', 'error');
+      const next = fopGroupConfig.map(group => ({ ...group, items: [...(group.items || [])] }));
+      if (editingFopIndex >= 0) next[editingFopIndex] = { category, items };
+      else next.push({ category, items });
+      await commitFopConfig(next, 'Konfigurasi berhasil disimpan ke Supabase.');
+      resetFopForm();
+    }
+
+    async function deleteFopGroup(index) {
+      const group = fopGroupConfig[index];
+      if (!group) return;
+      if (!confirm(`Hapus grup FOP "${group.category}" dari konfigurasi? Data AWB tidak ikut dihapus.`)) return;
+      const next = fopGroupConfig.filter((_, itemIndex) => itemIndex !== index);
+      await commitFopConfig(next, `Grup ${group.category} berhasil dihapus dari konfigurasi.`);
+      if (editingFopIndex === index) resetFopForm();
+      else if (editingFopIndex > index) editingFopIndex--;
+    }
+
+    function populateDeleteValues() {
+      const criteria = $('deleteCriteriaSelect').value;
+      const options = [];
+      if (criteria === 'bulan') {
+        const months = new Set(globalRawData.map(row => getDatePart(row.expect_delivery_tm || row.expect_delivery_time)).filter(date => date.length >= 7).map(date => date.substring(0, 7)));
+        options.push(...[...months].sort().reverse());
+      } else if (criteria === 'destinasi') {
+        options.push(...[...availableHubs].sort());
+      } else if (criteria === 'fop') {
+        options.push(...fopGroupConfig.map(group => group.category).sort());
+      }
+      $('deleteValueSelect').innerHTML = '';
+      if (!options.length) {
+        $('deleteValueSelect').innerHTML = '<option value="">Data kosong</option>';
+        $('confirmDeleteBtn').disabled = true;
+      } else {
+        options.forEach(option => {
+          const element = document.createElement('option');
+          element.value = option;
+          element.textContent = option;
+          $('deleteValueSelect').appendChild(element);
         });
+        $('confirmDeleteBtn').disabled = false;
+      }
+    }
 
-        // --- Export & Copy Logic ---
-        document.getElementById('copyAwbBtn').addEventListener('click', () => {
-            if (!window.currentFilteredAwbs || window.currentFilteredAwbs.length === 0) {
-                return showToast("Kosong", "Tidak ada matriks AWB untuk disalin.", "error");
-            }
-            
-            // Menggabungkan hanya daftar AWB secara bersih (baris per baris)
-            const textToCopy = window.currentFilteredAwbs.join("\n");
-            
-            const el = document.createElement('textarea'); 
-            el.value = textToCopy; 
-            document.body.appendChild(el);
-            el.select(); 
-            document.execCommand('copy'); 
-            document.body.removeChild(el);
-            
-            showToast("Berhasil Disalin", `Sebanyak ${window.currentFilteredAwbs.length.toLocaleString('id-ID')} resi bersih telah disalin.`);
+    async function executeDelete() {
+      const criteria = $('deleteCriteriaSelect').value;
+      const value = $('deleteValueSelect').value;
+      if (!value) return;
+      const message = `Yakin menghapus data AWB dengan kriteria ${criteria} = ${value}? Tindakan ini permanen.`;
+      if (!confirm(message)) return;
+      const button = $('confirmDeleteBtn');
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Menghapus...';
+      try {
+        const params = new URLSearchParams();
+        if (criteria === 'bulan') params.set('expect_delivery_tm', `like.${value}*`);
+        if (criteria === 'destinasi') params.set('destination_uz', `like.${value}*`);
+        if (criteria === 'fop') {
+          const group = fopGroupConfig.find(item => item.category === value);
+          if (!group || !group.items.length) throw new Error('Grup FOP tidak memiliki kode.');
+          params.set('fop_code_internal', `in.(${group.items.map(item => `"${String(item).replace(/"/g, '')}"`).join(',')})`);
+        }
+        const response = await fetch(`${AWB_ENDPOINT}?${params.toString()}`, { method: 'DELETE', headers: supabaseHeaders({ Prefer: 'return=minimal' }) });
+        if (!response.ok) throw new Error(await response.text() || `HTTP ${response.status}`);
+        closeModal('deleteModal');
+        await loadAwbDataFromSupabase();
+        showToast('Penghapusan berhasil', `Data dengan kriteria ${value} sudah dihapus.`);
+      } catch (error) {
+        console.error(error);
+        showToast('Penghapusan gagal', error.message || 'Supabase menolak penghapusan.', 'error');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-trash-can mr-2"></i>Eksekusi Hapus';
+      }
+    }
+
+    function downloadCsv() {
+      if (!window.currentExportData || !window.currentExportHeaders?.length) return;
+      const rows = [window.currentExportHeaders, ...window.currentExportData];
+      const csv = rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const dates = fpDateFilterInstance?.selectedDates || [];
+      const start = dates[0] ? flatpickr.formatDate(dates[0], 'Y-m-d') : '';
+      const end = dates[1] ? flatpickr.formatDate(dates[1], 'Y-m-d') : start;
+      const period = start ? (start === end ? start : `${start}_to_${end}`) : 'AllDates';
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Pulse_Analytics_Matrix_${period}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildShareReport() {
+      const report = window.currentReportMap || {};
+      const hubs = Object.keys(report).sort();
+      const dates = fpDateFilterInstance?.selectedDates || [];
+      const start = dates[0] ? flatpickr.formatDate(dates[0], 'd M Y') : '';
+      const end = dates[1] ? flatpickr.formatDate(dates[1], 'd M Y') : start;
+      const lines = ['📊 LAPORAN POTENTIAL DELIVERY'];
+      if (start) lines.push(`📅 Periode EDD: ${start}${end && end !== start ? ` - ${end}` : ''}`);
+      lines.push('');
+      let hasData = false;
+      const priority = ['Mid Mile Region', 'Mid Mile Other', 'Mid Mile Belum Terbaca', 'Transport'];
+      hubs.forEach(hub => {
+        const categories = report[hub];
+        // Pertahankan cakupan laporan share seperti versi sebelumnya:
+        // Mid Mile (kini Region/Other/Belum Terbaca) dan Transport.
+        const activeCategories = Object.keys(categories).filter(category => priority.includes(category) && categories[category]?.size).sort((a, b) => {
+          const pa = priority.indexOf(a), pb = priority.indexOf(b);
+          return pa - pb || a.localeCompare(b);
         });
-
-        document.getElementById('copyReportBtn').addEventListener('click', () => {
-            if (!window.awbForClipboard || Object.keys(window.awbForClipboard).length === 0) {
-                return showToast("Kosong", "Tidak ada data laporan untuk disalin.", "error");
-            }
-            
-            let reportText = "📊 LAPORAN POTENTIAL BREACH\n";
-            
-            const dates = fpDateFilterInstance ? fpDateFilterInstance.selectedDates : [];
-            let s = dates.length > 0 ? flatpickr.formatDate(dates[0], "d M Y") : "";
-            let e = dates.length > 1 ? flatpickr.formatDate(dates[1], "d M Y") : s;
-            if(s) reportText += `📅 Periode: ${s} ${e && e !== s ? '- ' + e : ''}\n`;
-            reportText += `\n`;
-
-            let hubs = Object.keys(window.awbForClipboard).sort();
-            let hasData = false;
-
-            hubs.forEach(hub => {
-                let hubData = window.awbForClipboard[hub];
-                // Cek apakah ada data Mid Mile atau Transport di HUB ini
-                if ((hubData['Mid Mile'] && hubData['Mid Mile'].size > 0) || 
-                    (hubData['Transport'] && hubData['Transport'].size > 0)) {
-                    
-                    hasData = true;
-                    reportText += `📍 ${hub}\n`;
-                    
-                    ['Mid Mile', 'Transport'].forEach(cat => {
-                        if (hubData[cat] && hubData[cat].size > 0) {
-                            reportText += `   [${cat}] :\n`;
-                            
-                            // Urutkan resi agar rapi
-                            let awbs = Array.from(hubData[cat]).sort();
-                            awbs.forEach(item => {
-                                // Item sudah berformat "AWB Opcode" dari window.awbForClipboard
-                                reportText += `   - ${item}\n`;
-                            });
-                            reportText += `\n`;
-                        }
-                    });
-                }
-            });
-
-            if (!hasData) {
-                 return showToast("Kosong", "Tidak ada data Mid Mile atau Transport untuk periode ini.", "error");
-            }
-
-            const el = document.createElement('textarea'); 
-            el.value = reportText.trim(); 
-            document.body.appendChild(el);
-            el.select(); 
-            document.execCommand('copy'); 
-            document.body.removeChild(el);
-            
-            showToast("Laporan Disalin", "Laporan terstruktur berhasil disalin untuk dibagikan ke tim.");
+        if (!activeCategories.length) return;
+        hasData = true;
+        lines.push(`📍 ${hub}`);
+        activeCategories.forEach(category => {
+          lines.push(`   [${category}] :`);
+          [...categories[category]].sort().forEach(item => lines.push(`   - ${item}`));
+          lines.push('');
         });
+      });
+      return hasData ? lines.join('\n').trim() : '';
+    }
 
-        document.getElementById('exportBtn').addEventListener('click', () => {
-            if(dataTable.classList.contains('hidden') || !window.currentExportData) return;
-            let csv = "data:text/csv;charset=utf-8," + window.currentExportHeaders.map(h => `"${h}"`).join(',') + "\r\n";
-            window.currentExportData.forEach(r => csv += r.map(v => `"${v}"`).join(',') + "\r\n");
-            
-            const dates = fpDateFilterInstance ? fpDateFilterInstance.selectedDates : [];
-            let s = dates.length > 0 ? flatpickr.formatDate(dates[0], "Y-m-d") : "";
-            let e = dates.length > 1 ? flatpickr.formatDate(dates[1], "Y-m-d") : s;
-            let dStr = (s && e && s !== e) ? `${s}_to_${e}` : (s ? s : 'AllDates');
+    // Event listeners
+    $('uploadCsvBtn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', event => { if (event.target.files?.length) handleFiles(event.target.files); });
+    showDestStagingToggle.addEventListener('change', renderTable);
+    selectAllHubsBtn.addEventListener('click', () => {
+      const buttons = [...hubButtonsContainer.querySelectorAll('button[data-hub]')];
+      if (!buttons.length) return;
+      isAllSelected = !isAllSelected;
+      buttons.forEach(button => button.classList.toggle('active', isAllSelected));
+      updateHubSelectAllLabel();
+      renderTable();
+    });
 
-            let a = document.createElement("a"); a.href = encodeURI(csv);
-            a.download = `Analytics_Matrix_${dStr}.csv`;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        });
+    $('copyAwbBtn').addEventListener('click', async () => {
+      try {
+        const awbs = window.currentFilteredAwbs || [];
+        if (!awbs.length) return showToast('Data kosong', 'Tidak ada AWB sesuai filter.', 'warning');
+        await copyText(awbs.join('\n'));
+        showToast('AWB berhasil disalin', `${awbs.length.toLocaleString('id-ID')} resi murni disalin.`);
+      } catch (error) { showToast('Gagal menyalin', error.message, 'error'); }
+    });
 
-        // Salin AWB Spesifik Per Sel
-        tableBody.addEventListener('click', (e) => {
-            const cell = e.target.closest('.copy-cell');
-            if (!cell) return;
+    $('copyReportBtn').addEventListener('click', async () => {
+      try {
+        const text = buildShareReport();
+        if (!text) return showToast('Data kosong', 'Tidak ada data pada kategori yang dapat dilaporkan.', 'warning');
+        await copyText(text);
+        showToast('Laporan berhasil disalin', 'Laporan sudah siap dibagikan ke grup WhatsApp.');
+      } catch (error) { showToast('Gagal menyalin', error.message, 'error'); }
+    });
 
-            const hub = cell.dataset.hub; const stg = cell.dataset.stg; const fkey = cell.dataset.fkey;
-            if (!hub || !stg || !fkey || !window.currentGroupedData) return;
+    $('exportBtn').addEventListener('click', downloadCsv);
+    tableBody.addEventListener('click', async event => {
+      const cell = event.target.closest('[data-copy]');
+      if (!cell) return;
+      try {
+        const text = decodeURIComponent(cell.dataset.copy || '');
+        const count = text ? text.split('\n').length : 0;
+        await copyText(text);
+        showToast('AWB disalin', `${count.toLocaleString('id-ID')} AWB dari sel matriks berhasil disalin.`);
+      } catch (error) { showToast('Gagal menyalin', error.message, 'error'); }
+    });
 
-            const awbSet = window.currentGroupedData[hub][stg].data[fkey];
-            if (!awbSet || awbSet.size === 0) return;
+    $('openFopModalBtn').addEventListener('click', () => { renderFopGroupList(); openModal('fopModal'); });
+    $('openDeleteModalBtn').addEventListener('click', () => { populateDeleteValues(); openModal('deleteModal'); });
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.close)));
+    document.querySelectorAll('.modal-wrap').forEach(modal => {
+      modal.querySelector('.modal-backdrop')?.addEventListener('click', () => closeModal(modal.id));
+    });
+    $('addFopGroupBtn').addEventListener('click', addOrUpdateFopGroup);
+    $('cancelEditFopBtn').addEventListener('click', resetFopForm);
+    $('fopGroupTableBody').addEventListener('click', event => {
+      const editButton = event.target.closest('[data-edit-fop]');
+      const deleteButton = event.target.closest('[data-delete-fop]');
+      if (editButton) {
+        editingFopIndex = Number(editButton.dataset.editFop);
+        const group = fopGroupConfig[editingFopIndex];
+        $('fopCategoryInput').value = group.category;
+        $('fopValuesInput').value = (group.items || []).join(', ');
+        $('addFopGroupBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i>Update';
+        $('cancelEditFopBtn').classList.remove('hidden');
+        $('fopCategoryInput').focus();
+      }
+      if (deleteButton) deleteFopGroup(Number(deleteButton.dataset.deleteFop));
+    });
+    $('deleteCriteriaSelect').addEventListener('change', populateDeleteValues);
+    $('confirmDeleteBtn').addEventListener('click', executeDelete);
 
-            let textToCopy = ""; awbSet.forEach(awb => { textToCopy += awb + "\n"; });
-            const el = document.createElement('textarea'); el.value = textToCopy.trim();
-            document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+    $('reloadDataBtn').addEventListener('click', async () => {
+      const button = $('reloadDataBtn');
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat...';
+      try {
+        await loadFopConfigFromSupabase();
+        await loadAwbDataFromSupabase(true);
+      } catch (error) {
+        console.error('Retry data Supabase gagal:', error);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span class="hidden lg:inline">Refresh</span>'; 
+      }
+    });
 
-            let labelText = fkey.includes('|||') ? fkey.split('|||')[1] : fkey;
-            showToast("Sukses Menyalin Matriks", `${awbSet.size} Resi dari HUB ${hub} (${labelText}) telah disalin.`);
-        });
-    </script>
+    // Boot
+    document.addEventListener('DOMContentLoaded', async () => {
+      showLoading('Menyiapkan Pulse Analytics', 'Memuat konfigurasi FOP...');
+      try {
+        await loadFopConfigFromSupabase();
+        await loadAwbDataFromSupabase(false);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        hideLoading();
+      }
+    });
+  </script>
 </body>
 </html>
