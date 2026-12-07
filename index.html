@@ -63,8 +63,8 @@
     .trend-chart-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
     .trend-legend-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex: 0 0 auto; }
     .sticky-col { position: sticky; left: 0; z-index: 10; background: rgba(255,255,255,.96); }
-    .sticky-head { position: sticky; top: 0; z-index: 20; background: rgba(248,250,252,.97); }
-    .sticky-subhead { position: sticky; top: 42px; z-index: 19; background: rgba(248,250,252,.98); }
+    .sticky-head { position: sticky; top: 0; z-index: 20; background: #f8fafc; }
+    .sticky-subhead { position: sticky; top: 42px; z-index: 19; background: #ecfdf5; }
     .sticky-corner { position: sticky; left: 0; top: 0; z-index: 30; background: #f8fafc; }
     tbody tr:hover td { background-color: rgba(241,245,249,.8); }
     .copy-cell { cursor: pointer; position: relative; transition: background .15s ease; }
@@ -227,6 +227,12 @@
     .table-card-foot { border-top:1px solid #edf1f6; background:#fafcfe; color:#8795a9; font-size:8px; display:flex; align-items:center; gap:7px; padding:6px 10px !important; }
     .legend-alert { display:inline-block; width:7px; height:7px; border-radius:50%; background:#e11d48; }
     .matrix-panel { border-radius:20px; box-shadow:0 10px 32px -26px rgba(15,23,42,.35),0 2px 8px rgba(15,23,42,.025); }
+    /* Ringkasan per HUB & Staging: satukan label HUB dan pertebal pemisah antar-HUB. */
+    #categorySummaryTable { border-collapse: separate; border-spacing: 0; }
+    #categorySummaryTable .hub-group-cell { vertical-align: middle; min-width: 76px; }
+    #categorySummaryTable tbody tr.hub-group-start > td,
+    #categorySummaryTable tbody tr.hub-group-start > th { border-top: 3px solid #64748b !important; }
+    #categorySummaryTable tbody tr.hub-group-start > .hub-group-cell { border-top: 3px solid #64748b !important; }
     .matrix-heading { background:#fff; border-bottom:1px solid #e7edf4; }
     .matrix-icon { width:38px; height:38px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; background:#142238; color:#fff; flex:0 0 auto; }
     .matrix-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 13px; border:1px solid #e0e7ef; background:#fff; color:#56657c; border-radius:10px; font-size:10px; font-weight:900; transition:.18s ease; }
@@ -241,6 +247,58 @@
     #dataTable tbody tr:hover td { background:#f0fdfa; }
     /* Matrix Explorer: garis kolom per opcode dan pemisah antar kategori. */
     #dataTable { border-collapse: separate; border-spacing: 0; }
+    /* Matrix Explorer: area tabel memiliki scroll sendiri agar header tetap terlihat. */
+    #tableWrapper {
+      max-height: 70vh;
+      min-height: 360px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+    #dataTable thead th {
+      position: sticky;
+      opacity: 1 !important;
+      background-clip: padding-box;
+      isolation: isolate;
+    }
+    /* Header Matrix Explorer harus benar-benar solid agar angka di body
+       tidak terlihat menembus saat header sticky mengikuti scroll. */
+    #dataTable thead .sticky-head {
+      top: 0;
+      z-index: 30;
+      background-color: #f8fafc !important;
+    }
+    #dataTable thead .sticky-subhead {
+      top: 42px;
+      z-index: 31;
+      background-color: #ecfdf5 !important;
+    }
+    #dataTable thead .sticky-corner {
+      left: 0;
+      top: 0;
+      z-index: 50;
+      background-color: #f8fafc !important;
+    }
+    #dataTable thead .matrix-group-region { background-color: #ecfdf5 !important; }
+    #dataTable thead .matrix-group-transport { background-color: #eff6ff !important; }
+    #dataTable thead .matrix-subhead-region { background-color: #f0fdf4 !important; }
+    #dataTable thead .matrix-subhead-transport { background-color: #eff6ff !important; }
+    #dataTable thead .matrix-flat-header { background-color: #f8fafc !important; }
+    #dataTable thead .matrix-total-start { background-color: #ecfdf5 !important; }
+    #dataTable tbody .sticky-col { left: 0; z-index: 12; background: #fff; }
+    #dataTable tbody .hub-group-cell {
+      vertical-align: middle !important;
+      text-align: center !important;
+      background: #f1f5f9 !important;
+      font-weight: 900 !important;
+    }
+    #dataTable tbody tr.hub-group-start > td,
+    #dataTable tbody tr.hub-group-start > th {
+      border-top: 3px solid #64748b !important;
+    }
+    #dataTable tbody tr.hub-group-start > .hub-group-cell {
+      border-top: 3px solid #64748b !important;
+    }
     #dataTable .matrix-opcode-cell,
     #dataTable .matrix-flat-cell { border-right: 1px solid #d7e1eb !important; }
     #dataTable .matrix-category-start { border-left: 2px solid #c5d2df !important; }
@@ -448,6 +506,31 @@
         </table>
       </div>
     </section>
+
+    <!-- Ringkasan kategori per HUB dan staging -->
+    <section class="matrix-panel surface-card rounded-2xl overflow-hidden">
+      <div class="matrix-heading px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="matrix-icon"><i class="fa-solid fa-chart-column"></i></span>
+          <div>
+            <p class="section-kicker">REKAP KATEGORI</p>
+            <h2 class="section-title mt-0.5">Ringkasan per HUB &amp; Staging</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Jumlah AWB unik pada setiap kategori, mengikuti filter periode EDD dan HUB aktif.</p>
+          </div>
+        </div>
+        <span class="table-unit-label">Satuan: AWB</span>
+      </div>
+      <div class="relative overflow-auto" style="-webkit-overflow-scrolling:touch">
+        <table id="categorySummaryTable" class="w-full min-w-max border-collapse text-left">
+          <thead id="categorySummaryHead"></thead>
+          <tbody id="categorySummaryBody" class="divide-y divide-slate-100">
+            <tr><td class="px-5 py-8 text-center text-sm text-slate-400">Menunggu data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card-foot px-4 py-3"><i class="fa-solid fa-circle-info"></i>Kolom kategori mengikuti data yang tersedia. Kategori utama tetap ditampilkan; angka merupakan AWB unik per HUB dan staging.</div>
+    </section>
+
     <p class="app-footer text-[11px] text-slate-400 text-center">Pulse Analytics · Klasifikasi Mid Mile berdasarkan Destination HUB dan Latest Opcode Location.</p>
   </main>
 
@@ -1095,8 +1178,128 @@
       body.innerHTML = bodyHtml;
     }
 
+    function renderCategorySummaryTable(filteredRows) {
+      const head = $('categorySummaryHead');
+      const body = $('categorySummaryBody');
+      if (!head || !body) return;
+
+      const grouped = new Map();
+      const categoriesSet = new Set();
+
+      for (const row of filteredRows) {
+        const awb = String(row.awb_no || row.awb || '').trim();
+        if (!awb) continue;
+        const hub = getDestinationHub(row) || '(Blank)';
+        const staging = String(row.destination_staging || '').trim() || '(Blank)';
+        const category = classifyAwb(row).category || '(Blank)';
+        const groupKey = JSON.stringify([hub, staging]);
+
+        if (!grouped.has(groupKey)) {
+          grouped.set(groupKey, { hub, staging, categories: new Map() });
+        }
+        const group = grouped.get(groupKey);
+        if (!group.categories.has(category)) group.categories.set(category, new Set());
+        group.categories.get(category).add(awb);
+        categoriesSet.add(category);
+      }
+
+      // Kolom utama ditampilkan dengan urutan tetap, termasuk HD;
+      // kategori lain otomatis ditambahkan setelahnya.
+      const preferred = [
+        'Mid Mile Region',
+        'Transport',
+        'Mid Mile Other',
+        'Mid Mile Belum Terbaca',
+        'Last Mile',
+        'HD'
+      ];
+      const orderedCategories = [...preferred];
+      const otherCategories = [...categoriesSet]
+        .filter(category => !preferred.includes(category))
+        .sort((a, b) => {
+          const pa = getCategoryPriority(a), pb = getCategoryPriority(b);
+          if (pa !== pb) return pa - pb;
+          return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+        });
+      orderedCategories.push(...otherCategories);
+
+      const headerClass = 'sticky-head px-4 py-3 text-[9px] uppercase tracking-wider font-black border-b border-r border-slate-200 whitespace-nowrap';
+      let header = '<tr>';
+      header += `<th class="${headerClass} sticky-corner text-left bg-slate-50 text-slate-600">HUB</th>`;
+      header += `<th class="${headerClass} sticky-head text-left bg-slate-50 text-slate-600">Staging</th>`;
+      orderedCategories.forEach(category => {
+        let tone = 'bg-slate-50 text-slate-600';
+        if (category === 'Mid Mile Region') tone = 'bg-emerald-50 text-emerald-800';
+        else if (category === 'Transport') tone = 'bg-blue-50 text-blue-800';
+        else if (category === 'Mid Mile Other') tone = 'bg-amber-50 text-amber-800';
+        else if (category === 'Mid Mile Belum Terbaca') tone = 'bg-slate-100 text-slate-600';
+        else if (category === 'HD') tone = 'bg-rose-50 text-rose-800';
+        header += `<th class="${headerClass} text-right ${tone}">${escapeHtml(category)}</th>`;
+      });
+      header += `<th class="${headerClass} text-right bg-teal-50 text-teal-800 border-l-2 border-teal-100">Total</th></tr>`;
+      head.innerHTML = header;
+
+      if (!grouped.size) {
+        body.innerHTML = `<tr><td colspan="${orderedCategories.length + 3}" class="px-5 py-10 text-center text-sm text-slate-400">Belum ada data berdasarkan filter aktif.</td></tr>`;
+        return;
+      }
+
+      const rows = [...grouped.values()].sort((a, b) =>
+        a.hub.localeCompare(b.hub, 'id', { numeric: true, sensitivity: 'base' }) ||
+        a.staging.localeCompare(b.staging, 'id', { numeric: true, sensitivity: 'base' })
+      );
+
+      // Hitung jumlah baris per HUB agar nama HUB tampil sekali (rowspan),
+      // bukan berulang pada setiap staging.
+      const hubRowCounts = new Map();
+      rows.forEach(group => hubRowCounts.set(group.hub, (hubRowCounts.get(group.hub) || 0) + 1));
+      const renderedHubs = new Set();
+
+      const categoryTotals = Object.fromEntries(orderedCategories.map(category => [category, 0]));
+      let grandTotal = 0;
+      let html = '';
+
+      rows.forEach((group, index) => {
+        let rowTotal = 0;
+        const isFirstHubRow = !renderedHubs.has(group.hub);
+        const isNewHubBoundary = isFirstHubRow && index > 0;
+        const rowClass = `${index % 2 ? 'bg-slate-50/60' : 'bg-white'} hover:bg-teal-50/50${isNewHubBoundary ? ' hub-group-start' : ''}`;
+        html += `<tr class="${rowClass}">`;
+
+        if (isFirstHubRow) {
+          renderedHubs.add(group.hub);
+          const hubRowspan = hubRowCounts.get(group.hub) || 1;
+          html += `<td rowspan="${hubRowspan}" class="hub-group-cell sticky-col px-4 py-3 align-middle text-center text-xs font-black text-slate-900 bg-slate-100 border-b border-r border-slate-300 whitespace-nowrap">${escapeHtml(group.hub)}</td>`;
+        }
+
+        html += `<td class="px-4 py-3 text-xs font-semibold text-slate-600 border-b border-r border-slate-100 whitespace-nowrap">${escapeHtml(group.staging)}</td>`;
+        orderedCategories.forEach(category => {
+          const count = group.categories.get(category)?.size || 0;
+          rowTotal += count;
+          categoryTotals[category] += count;
+          const tone = category === 'Mid Mile Region' ? 'text-emerald-800' :
+            category === 'Transport' ? 'text-blue-800' :
+            category === 'Mid Mile Other' ? 'text-amber-800' :
+            category === 'HD' ? 'text-rose-700' : 'text-slate-700';
+          html += `<td class="px-4 py-3 text-right text-xs font-bold tabular-nums border-b border-r border-slate-100 ${count ? tone : 'text-slate-300'}">${count ? count.toLocaleString('id-ID') : '-'}</td>`;
+        });
+        html += `<td class="px-4 py-3 text-right text-xs font-black text-teal-800 bg-teal-50/60 border-b border-teal-100 border-l-2 tabular-nums">${rowTotal.toLocaleString('id-ID')}</td>`;
+        html += '</tr>';
+        grandTotal += rowTotal;
+      });
+
+      html += `<tr class="bg-slate-900 text-white">`;
+      html += `<td colspan="2" class="px-4 py-4 text-right text-[9px] uppercase tracking-widest font-black border-r border-slate-700">Total Global</td>`;
+      orderedCategories.forEach(category => {
+        html += `<td class="px-4 py-4 text-right text-xs font-black tabular-nums border-r border-slate-700">${(categoryTotals[category] || 0).toLocaleString('id-ID')}</td>`;
+      });
+      html += `<td class="px-4 py-4 text-right text-sm font-black text-teal-300 bg-slate-950 border-l-2 border-slate-700 tabular-nums">${grandTotal.toLocaleString('id-ID')}</td></tr>`;
+      body.innerHTML = html;
+    }
+
     function renderTable() {
       const filteredRows = getFilteredRows();
+      renderCategorySummaryTable(filteredRows);
       const showStaging = showDestStagingToggle.checked;
       const grouped = {};
       const categoryTotals = {};
@@ -1134,8 +1337,16 @@
         categoryTotals[category] = (categoryTotals[category] || 0) + 1;
 
         if (!reportMap[hub]) reportMap[hub] = {};
-        if (!reportMap[hub][category]) reportMap[hub][category] = new Set();
-        reportMap[hub][category].add(`${awb}${rawFop && rawFop !== '(Blank)' ? ` ${rawFop}` : ''}`);
+        if (!reportMap[hub][category]) reportMap[hub][category] = new Map();
+        // Simpan tiga kolom laporan secara terpisah agar bisa dirender sebagai tabel.
+        // AWB menjadi kunci supaya satu resi tidak terulang pada kategori/HUB yang sama.
+        if (!reportMap[hub][category].has(awb)) {
+          reportMap[hub][category].set(awb, {
+            awb,
+            opcode: rawFop || '(Blank)',
+            staging: staging || '(Blank)'
+          });
+        }
       }
 
       window.currentFilteredAwbs = allAwbs;
@@ -1227,7 +1438,7 @@
           const groupClass = group.toneClass === 'region'
             ? 'bg-emerald-50 text-emerald-800 border-emerald-100'
             : 'bg-blue-50 text-blue-800 border-blue-100';
-          header += `<th colspan="${group.columns.length}" class="sticky-head ${baseHeaderClass} text-center matrix-category-group ${groupClass}">${escapeHtml(group.category)}</th>`;
+          header += `<th colspan="${group.columns.length}" class="sticky-head ${baseHeaderClass} text-center matrix-category-group matrix-group-${group.toneClass} ${groupClass}">${escapeHtml(group.category)}</th>`;
         });
         flatColumns.forEach(column => {
           header += `<th rowspan="2" class="sticky-head ${baseHeaderClass} text-right matrix-flat-header">${escapeHtml(column.label)}</th>`;
@@ -1236,8 +1447,8 @@
         header += '</tr><tr>';
         columnGroups.forEach(group => {
           const subClass = group.toneClass === 'region'
-            ? 'bg-emerald-50/70 text-emerald-700'
-            : 'bg-blue-50/70 text-blue-700';
+            ? 'bg-emerald-50 text-emerald-700 matrix-subhead-region'
+            : 'bg-blue-50 text-blue-700 matrix-subhead-transport';
           group.columns.forEach((column, codeIndex) => {
             const edgeClasses = [
               'matrix-opcode-header',
@@ -1266,8 +1477,9 @@
           const rowExport = [hub];
           if (showStaging) rowExport.push(staging === 'ALL' ? '-' : staging);
           let rowTotal = 0;
-          body += '<tr>';
-          if (index === 0) body += `<td rowspan="${stagingKeys.length}" class="sticky-col px-5 py-4 text-sm font-extrabold border-b border-r border-slate-200 align-top whitespace-nowrap">${escapeHtml(hub)}</td>`;
+          const isNewHubGroup = index === 0 && body.length > 0;
+          body += `<tr class="${isNewHubGroup ? 'hub-group-start' : ''}">`;
+          if (index === 0) body += `<td rowspan="${stagingKeys.length}" class="hub-group-cell sticky-col px-5 py-4 text-sm font-extrabold border-b border-r border-slate-300 align-middle text-center whitespace-nowrap bg-slate-100">${escapeHtml(hub)}</td>`;
           if (showStaging) body += `<td class="px-5 py-4 text-sm font-semibold text-slate-600 border-b border-r border-slate-100 whitespace-nowrap">${escapeHtml(staging)}</td>`;
 
           allColumns.forEach((column, columnIndex) => {
@@ -1582,25 +1794,47 @@
       const dates = fpDateFilterInstance?.selectedDates || [];
       const start = dates[0] ? flatpickr.formatDate(dates[0], 'd M Y') : '';
       const end = dates[1] ? flatpickr.formatDate(dates[1], 'd M Y') : start;
-      const lines = ['📊 LAPORAN POTENTIAL DELIVERY'];
+      const lines = ['📊 *LAPORAN POTENTIAL BREACH*'];
       if (start) lines.push(`📅 Periode EDD: ${start}${end && end !== start ? ` - ${end}` : ''}`);
       lines.push('');
       let hasData = false;
       const priority = ['Mid Mile Region', 'Mid Mile Other', 'Mid Mile Belum Terbaca', 'Transport'];
+      const padCell = (value, width) => {
+        const text = String(value ?? '(Blank)');
+        return text.length >= width ? text : text.padEnd(width, ' ');
+      };
+
       hubs.forEach(hub => {
         const categories = report[hub];
-        // Pertahankan cakupan laporan share seperti versi sebelumnya:
-        // Mid Mile (kini Region/Other/Belum Terbaca) dan Transport.
-        const activeCategories = Object.keys(categories).filter(category => priority.includes(category) && categories[category]?.size).sort((a, b) => {
+        // Laporan share hanya memuat kategori breach yang telah ditentukan.
+        const activeCategories = Object.keys(categories).filter(category =>
+          priority.includes(category) && categories[category]?.size
+        ).sort((a, b) => {
           const pa = priority.indexOf(a), pb = priority.indexOf(b);
           return pa - pb || a.localeCompare(b);
         });
         if (!activeCategories.length) return;
+
         hasData = true;
-        lines.push(`📍 ${hub}`);
+        lines.push(`📍 *${hub}*`);
         activeCategories.forEach(category => {
-          lines.push(`   [${category}] :`);
-          [...categories[category]].sort().forEach(item => lines.push(`   - ${item}`));
+          const items = [...categories[category].values()].sort((a, b) =>
+            String(a.awb).localeCompare(String(b.awb))
+          );
+          if (!items.length) return;
+
+          lines.push(`[${category}] :`);
+          // Blok monospace menjaga posisi kolom AWB | Opcode | Kode SS tetap rapi di WhatsApp.
+          const awbWidth = Math.max(3, ...items.map(item => String(item.awb ?? '(Blank)').length));
+          const opcodeWidth = Math.max(6, ...items.map(item => String(item.opcode ?? '(Blank)').length));
+          const stagingWidth = Math.max(7, ...items.map(item => String(item.staging ?? '(Blank)').length));
+          lines.push('```');
+          lines.push(`${padCell('AWB', awbWidth)} | ${padCell('Opcode', opcodeWidth)} | ${padCell('Kode SS', stagingWidth)}`);
+          lines.push(`${'-'.repeat(awbWidth)}-+-${'-'.repeat(opcodeWidth)}-+-${'-'.repeat(stagingWidth)}`);
+          items.forEach(item => {
+            lines.push(`${padCell(item.awb, awbWidth)} | ${padCell(item.opcode, opcodeWidth)} | ${padCell(item.staging, stagingWidth)}`);
+          });
+          lines.push('```');
           lines.push('');
         });
       });
