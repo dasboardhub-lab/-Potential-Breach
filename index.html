@@ -360,6 +360,14 @@
       *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
 
+    /* Pastikan label Total Global tetap terbaca pada kolom HUB yang sticky.
+       Aturan sticky-col sebelumnya memberi background putih dan menimpa bg-slate-900. */
+    #dataTable tbody tr.bg-slate-900 > td.sticky-col {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #334155 !important;
+      z-index: 15;
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-800 font-sans selection:bg-brand-200 selection:text-brand-900">
